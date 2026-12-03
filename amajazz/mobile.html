@@ -1,0 +1,2298 @@
+<!DOCTYPE html><!-- v2026-05-30-3 -->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+  <link rel="manifest" href="manifest-mobile.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AMAJAZZ">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#c97a3a">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AMAJAZZ – Mobile</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & ROOT ── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f3ef;
+  --bg2:#eceae4;
+  --card:#ffffff;
+  --border:#dedad2;
+  --text:#1a1814;
+  --text2:#6b6660;
+  --text3:#a09a95;
+  --accent:#c97a3a;
+  --accent2:#2a5fa0;
+  --green:#2a9e78;
+  --red:#c93a3a;
+  --amber:#b8860b;
+  --purple:#7a3ac9;
+  --nav-bg:#1a1814;
+  --nav-h:62px;
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow:0 2px 12px rgba(0,0,0,.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,.12);
+}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+/* Safe area pour Android/iOS */
+:root{
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── LAYOUT ── */
+#app{display:none;flex-direction:column;height:100vh;position:relative}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:160px;-webkit-overflow-scrolling:touch}
+.page{display:none;padding:0 14px 14px;animation:fadeIn .18s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HEADER ── */
+.top-bar{
+  background:var(--nav-bg);
+  padding:12px 16px 10px;
+  display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:100;
+}
+.top-bar-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:1.5px;
+  color:#fff;flex:1;
+}
+.top-bar-sub{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.3px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.sync-dot.error{background:var(--red)}
+.sync-dot.loading{background:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── BOTTOM NAV ── */
+#bottom-nav{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  height:68px;
+  background:var(--nav-bg);
+  display:flex;
+  align-items:flex-start;
+  padding-top:6px;
+  border-top:1px solid rgba(255,255,255,.1);
+  z-index:9999;
+  box-shadow:0 -2px 16px rgba(0,0,0,.4);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;background:none;border:none;cursor:pointer;
+  color:rgba(255,255,255,.4);font-size:8px;letter-spacing:.5px;
+  text-transform:uppercase;font-family:'DM Sans',sans-serif;
+  padding:4px 2px;transition:color .15s;position:relative;
+}
+.nav-btn .nav-icon{font-size:20px;line-height:1;transition:transform .15s}
+.nav-btn.active{color:#fff}
+.nav-btn.active .nav-icon{transform:scale(1.1)}
+.nav-btn.active::after{
+  content:'';position:absolute;top:0;left:20%;right:20%;height:2px;
+  background:var(--accent);border-radius:0 0 3px 3px;
+}
+
+/* ── PAGE HEADER ── */
+.page-top{padding:16px 0 10px;border-bottom:2px solid var(--text);margin-bottom:16px}
+.page-top h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1.5px;color:var(--text)}
+.page-top p{font-size:11px;color:var(--text3);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px}
+.card-sub{font-size:12px;color:var(--text2)}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 14px;text-align:center;box-shadow:var(--shadow);
+}
+.stat-v{font-family:'Bebas Neue',sans-serif;font-size:38px;line-height:1;color:var(--text)}
+.stat-l{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.stat-card.c1 .stat-v{color:var(--accent2)}
+.stat-card.c2 .stat-v{color:var(--green)}
+.stat-card.c3 .stat-v{color:var(--purple)}
+.stat-card.c4 .stat-v{color:var(--accent)}
+
+/* ── EVENT CARDS ── */
+.event-card{
+  background:var(--nav-bg);color:#fff;
+  border-radius:var(--radius);padding:16px;
+  margin-bottom:10px;box-shadow:var(--shadow-md);
+}
+.event-date{font-size:10px;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;font-weight:600}
+.event-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;line-height:1.2;margin-bottom:4px}
+.event-venue{font-size:12px;color:rgba(255,255,255,.5)}
+.event-card-compact{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px 12px;
+  margin-bottom:8px;cursor:pointer;
+  transition:background .15s;
+}
+.event-card-compact:active{background:var(--bg2)}
+.event-compact-icon{font-size:22px;flex-shrink:0}
+.event-compact-info{flex:1;min-width:0}
+.event-compact-title{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-compact-meta{font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-badge{display:inline-block;font-size:9px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:.5px;margin-top:6px;text-transform:uppercase}
+.badge-repet{background:rgba(42,95,160,.25);color:#7cb0ff}
+.badge-concert{background:rgba(201,122,58,.25);color:#ffb87c}
+.badge-projet{background:rgba(184,134,11,.2);color:var(--amber)}
+.badge-confirme{background:rgba(42,158,120,.2);color:var(--green)}
+
+/* ── SONG LIST ── */
+.song-row{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  margin-bottom:8px;
+}
+.song-num{font-size:12px;color:var(--text3);min-width:22px;font-weight:600}
+.song-info{flex:1;min-width:0}
+.song-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-artist{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-notes{font-size:10px;color:var(--amber);margin-top:2px;line-height:1.3}
+.tag{display:inline-block;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:600;letter-spacing:.3px}
+.tag-key{background:rgba(42,95,160,.12);color:var(--accent2)}
+.tag-tempo{background:rgba(42,158,120,.12);color:var(--green)}
+
+/* ── SET CARDS ── */
+.set-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.set-header{padding:14px 16px 10px;border-bottom:1px solid var(--border)}
+.set-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--text)}
+.set-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.set-songs{padding:8px 16px 12px}
+.set-song-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.set-song-item:last-child{border-bottom:none}
+.set-song-num{font-size:10px;color:var(--text3);min-width:18px;font-weight:600}
+.set-song-name{font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-note{font-size:10px;color:var(--amber);padding:2px 0 0 26px;line-height:1.3}
+.prio-dot-m{width:10px;height:10px;border-radius:50%;flex-shrink:0;cursor:pointer;border:1px solid rgba(0,0,0,.1)}
+.prio-0m{background:#d0ccc5}
+.prio-1m{background:#b8860b;box-shadow:0 0 4px rgba(184,134,11,.5)}
+.prio-2m{background:#c93a3a;box-shadow:0 0 6px rgba(201,58,58,.6)}
+.set-print-btn{
+  display:block;width:calc(100% - 32px);margin:0 16px 12px;
+  padding:9px;background:var(--nav-bg);color:#fff;
+  border:none;border-radius:var(--radius-sm);font-size:12px;
+  font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;
+  letter-spacing:.3px;
+}
+
+/* ── CONCERT CARDS ── */
+.concert-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.concert-card.statut-annule{opacity:.55}
+.concert-header{display:flex;gap:12px;padding:14px 16px;align-items:flex-start}
+.concert-date-block{text-align:center;min-width:48px;background:var(--nav-bg);border-radius:var(--radius-sm);padding:6px 8px;color:#fff;flex-shrink:0}
+.concert-day{font-family:'Bebas Neue',sans-serif;font-size:24px;line-height:1;color:#fff}
+.concert-month{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.6)}
+.concert-year{font-size:9px;color:rgba(255,255,255,.4);margin-top:1px}
+.concert-info{flex:1;min-width:0}
+.concert-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.concert-venue{font-size:11px;color:var(--text3)}
+.concert-set-badge{font-size:10px;color:var(--accent);margin-top:4px;font-weight:500}
+.concert-notes-text{font-size:11px;color:var(--text2);margin-top:3px;font-style:italic}
+.concert-songs{padding:0 16px 12px;border-top:1px solid var(--border)}
+.csp-title{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;padding:8px 0 6px;font-weight:600}
+.csp-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)}
+.csp-row:last-child{border-bottom:none}
+.csp-num{font-size:10px;color:var(--text3);min-width:18px;font-weight:600}
+.csp-name{font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csp-note{font-size:10px;color:var(--amber);padding:2px 0 0 26px;line-height:1.3}
+.concert-print-btn{
+  display:block;width:calc(100% - 32px);margin:4px 16px 12px;
+  padding:9px;background:var(--nav-bg);color:#fff;
+  border:none;border-radius:var(--radius-sm);font-size:12px;
+  font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;
+}
+
+/* ── MEMBERS ── */
+.member-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.member-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 12px;text-align:center}
+.member-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;margin:0 auto 8px;color:#fff}
+.member-name{font-size:13px;font-weight:600;color:var(--text)}
+.member-pseudo{font-size:11px;color:var(--text3);font-style:italic}
+.member-instrument{font-size:10px;color:var(--accent);margin-top:2px;font-weight:500}
+.family-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;color:var(--text);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+
+/* ── CALENDAR ── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-month-label{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px}
+.cal-nav-btn{background:var(--nav-bg);color:#fff;border:none;border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day-name{text-align:center;font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;padding:4px 0;letter-spacing:.3px}
+.cal-cell{min-height:44px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px;display:flex;flex-direction:column;gap:1px}
+.cal-cell.dim{opacity:.35}
+.cal-date-num{font-size:10px;color:var(--text2);font-weight:500;text-align:center;padding:1px 0}
+.cal-date-num.today{background:var(--nav-bg);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.cal-ev{font-size:8px;border-radius:3px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cal-ev.repet{background:rgba(42,95,160,.15);color:var(--accent2)}
+.cal-ev.concert{background:rgba(201,122,58,.15);color:var(--accent)}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty p{font-size:13px;line-height:1.6}
+
+/* ── LOADING ── */
+#loading{
+  position:fixed;inset:0;background:var(--nav-bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9999;
+}
+.loading-logo{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:3px;color:var(--accent)}
+.loading-sub{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase}
+.loading-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 3px;animation:bounce .9s infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(0.8);opacity:.5}40%{transform:scale(1.2);opacity:1}}
+
+/* ── PREFERENCES PANEL ── */
+#pref-panel{
+  display:none;position:fixed;inset:0;z-index:8000;
+  background:rgba(0,0,0,.5);
+}
+#pref-panel.open{display:flex;flex-direction:column;justify-content:flex-end}
+.pref-sheet{
+  background:var(--bg);border-radius:20px 20px 0 0;
+  height:85vh;max-height:85vh;display:flex;flex-direction:column;
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.pref-sheet-header{
+  padding:16px 18px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.pref-sheet-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--text)}
+.pref-sheet-close{background:var(--nav-bg);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pref-member-bar{padding:10px 18px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;gap:8px;overflow-x:auto}
+.pref-member-chip{
+  flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;
+  border:1px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;
+  white-space:nowrap;
+}
+.pref-member-chip.active{background:var(--nav-bg);color:#fff;border-color:var(--nav-bg)}
+.pref-sheet-body{overflow-y:auto;flex:1;padding:0 0 80px;-webkit-overflow-scrolling:touch}
+.pref-song-card{padding:12px 18px;border-bottom:1px solid var(--border)}
+.pref-song-card-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+.interest-row{display:flex;gap:6px;margin-bottom:8px}
+.interest-chip{
+  flex:1;padding:6px 4px;border:1px solid var(--border);border-radius:8px;
+  font-size:10px;text-align:center;cursor:pointer;background:var(--card);
+  color:var(--text3);font-family:'DM Sans',sans-serif;font-weight:500;
+  transition:all .15s;
+}
+.interest-chip.active-0{background:#fce8e8;border-color:#e87c7c;color:#c93a3a}
+.interest-chip.active-1{background:#fff8e8;border-color:#e8c87c;color:#b8860b}
+.interest-chip.active-2{background:#e8f8f0;border-color:#5dc8a0;color:#2a9e78}
+.impro-row{display:flex;align-items:center;justify-content:space-between}
+.impro-label{font-size:12px;color:var(--text2)}
+.impro-toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.impro-toggle input{opacity:0;width:0;height:0}
+.impro-slider{position:absolute;inset:0;background:#ccc;border-radius:12px;cursor:pointer;transition:.2s}
+.impro-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.impro-toggle input:checked + .impro-slider{background:var(--accent)}
+.impro-toggle input:checked + .impro-slider:before{transform:translateX(20px)}
+.pref-save-status{font-size:11px;color:var(--green);padding:6px 18px;text-align:center;min-height:24px}
+
+/* Bouton préférences sur set/concert */
+.pref-btn{
+  display:block;width:calc(100% - 32px);margin:0 16px 8px;
+  padding:9px;background:rgba(122,58,201,.12);color:var(--purple);
+  border:1px solid rgba(122,58,201,.25);border-radius:var(--radius-sm);
+  font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;
+}
+
+/* ── SYNTHÈSE PANEL ── */
+#synth-panel{
+  display:none;position:fixed;inset:0;z-index:8000;
+  background:rgba(0,0,0,.5);
+}
+#synth-panel.open{display:flex;flex-direction:column;justify-content:flex-end}
+.synth-sheet{
+  background:var(--bg);border-radius:20px 20px 0 0;
+  height:88vh;display:flex;flex-direction:column;
+  animation:slideUp .25s ease;
+}
+.synth-sheet-header{
+  padding:16px 18px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.synth-sheet-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--text)}
+.synth-sheet-close{background:var(--nav-bg);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.synth-body{overflow-y:auto;flex:1;padding:12px 14px 80px;-webkit-overflow-scrolling:touch}
+.synth-song-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
+.synth-song-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.synth-song-artist{font-size:11px;color:var(--text3);margin-bottom:8px}
+.synth-song-notes{font-size:11px;color:var(--amber);margin-bottom:8px}
+.synth-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.synth-badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600}
+.synth-badge-yes{background:rgba(42,158,120,.15);color:var(--green)}
+.synth-badge-impro{background:rgba(42,95,160,.15);color:var(--accent2)}
+.synth-members{display:flex;flex-direction:column;gap:6px}
+.synth-member-row{display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--bg2);border-radius:var(--radius-sm)}
+.synth-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.synth-member-name{font-size:12px;font-weight:500;color:var(--text);flex:1}
+.synth-interest{font-size:12px;font-weight:700}
+.synth-impro-tag{font-size:9px;padding:2px 7px;background:rgba(42,95,160,.15);color:var(--accent2);border-radius:20px;font-weight:600}
+.synth-btn{
+  display:block;width:calc(100% - 32px);margin:0 16px 8px;
+  padding:9px;background:rgba(42,158,120,.12);color:var(--green);
+  border:1px solid rgba(42,158,120,.25);border-radius:var(--radius-sm);
+  font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;
+}
+
+.minput{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--card);color:var(--text);outline:none}
+.minput:focus{border-color:var(--accent)}
+
+/* ── PRINT STYLES ── */
+.print-html{display:none}
+
+/* ===== WELCOME MOBILE ===== */
+#welcome-m{position:fixed;inset:0;background:var(--bg);z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:32px 20px 20px;overflow-y:auto}
+#welcome-m.hidden{display:none}
+.wm-title{font-size:20px;font-weight:700;color:var(--text);text-align:center;margin-bottom:4px}
+.wm-sub{font-size:13px;color:#888;text-align:center;margin-bottom:20px}
+.wm-logo{font-size:48px;margin-bottom:12px}
+.wm-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:400px;margin-bottom:20px}
+.wm-btn{padding:8px 14px;border-radius:20px;border:2px solid var(--border);background:var(--surface);font-size:13px;font-weight:500;color:var(--text);cursor:pointer;transition:all .15s;font-family:inherit}
+.wm-btn.selected{border-color:var(--accent);background:var(--accent);color:#fff}
+.wm-actions{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px}
+
+.pref-user-banner{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 18px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.pref-user-dot{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0;
+}
+.pref-user-info{flex:1}
+.pref-user-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.pref-user-name{font-size:15px;font-weight:700;color:var(--text)}
+.pref-user-change{font-size:11px;color:var(--accent);cursor:pointer;white-space:nowrap}
+
+/* ===== EDIT PANEL (répétitions & prestations) ===== */
+#edit-panel{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:4000;display:none;align-items:flex-end}
+#edit-panel.open{display:flex}
+.edit-sheet{
+  background:var(--bg);border-radius:20px 20px 0 0;
+  width:100%;max-height:92vh;display:flex;flex-direction:column;
+  animation:slideUp .25s ease;
+}
+.edit-sheet-header{
+  padding:16px 18px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.edit-sheet-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--text)}
+.edit-sheet-close{background:var(--nav-bg);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.edit-sheet-body{overflow-y:auto;flex:1;padding:12px 0 120px;-webkit-overflow-scrolling:touch}
+.edit-field-row{padding:10px 18px;border-bottom:1px solid var(--border)}
+.edit-field-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:4px}
+.edit-field-input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:8px 12px;font-size:14px;color:var(--text);
+  font-family:inherit;box-sizing:border-box;outline:none;
+}
+.edit-field-input:focus{border-color:var(--accent)}
+textarea.edit-field-input{min-height:60px;resize:none}
+.edit-song-list{padding:0}
+.edit-song-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 18px;border-bottom:1px solid var(--border);
+}
+.edit-song-num{font-size:11px;color:var(--text3);width:18px;flex-shrink:0;text-align:right}
+.edit-song-name{flex:1;font-size:13px;color:var(--text)}
+.edit-song-note-wrap{padding:2px 18px 8px 48px;border-bottom:1px solid var(--border)}
+.edit-song-note-input{
+  width:100%;background:transparent;border:none;border-bottom:1px solid var(--border2);
+  font-size:12px;color:var(--text2);font-family:inherit;outline:none;
+  padding:2px 0;box-sizing:border-box;
+}
+.edit-song-note-input::placeholder{color:var(--text3)}
+.edit-song-del{background:none;border:none;color:var(--red);font-size:16px;cursor:pointer;padding:4px;flex-shrink:0}
+.edit-add-song-row{padding:12px 18px;border-bottom:1px solid var(--border)}
+.edit-add-select{
+  width:100%;
+  background:var(--accent);
+  border:none;
+  border-radius:10px;
+  padding:11px 14px;
+  font-size:13px;font-weight:600;
+  color:#fff;
+  font-family:inherit;box-sizing:border-box;outline:none;
+  cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  padding-right:36px;
+}
+.edit-add-select option{background:var(--bg);color:var(--text);font-weight:400}
+.edit-save-btn{
+  width:calc(100% - 36px);margin:14px 18px 0;padding:13px;
+  border:none;border-radius:12px;background:var(--accent);
+  color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;
+  display:block;
+}
+.edit-status{padding:6px 18px;font-size:12px;color:var(--green);min-height:24px}
+
+
+
+
+
+/* FP mobile */
+.fp-row-m{padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px}
+.fp-row-m:active{background:var(--surface2)}
+.fp-mrow-m{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border)}
+.fp-mrow-m.me{background:rgba(185,106,40,.08);border-left:3px solid var(--accent)}
+.fp-av-m{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.fp-nm-m{flex:1;font-size:13px;font-weight:500;color:var(--text)}
+.fp-bt-m{border-radius:8px;border:2px solid var(--border);background:transparent;cursor:pointer;font-size:11px;font-weight:600;padding:5px 9px;color:var(--text3);opacity:.4;transition:all .12s;font-family:inherit}
+.fp-bt-m.on{opacity:1;color:#fff;border-color:transparent}
+.fp-bt-m.on.p{background:#27ae60}
+.fp-bt-m.on.q{background:#e67e22}
+.fp-bt-m.on.a{background:#e74c3c}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<!-- WELCOME MOBILE -->
+<div id="welcome-m" class="hidden">
+  <div class="wm-logo">🎵</div>
+  <div class="wm-title">AMAJAZZ</div>
+  <div class="wm-sub">Qui êtes-vous ?</div>
+  <div class="wm-grid" id="wm-grid"></div>
+  <div class="wm-actions">
+    <button id="wm-confirm" style="padding:12px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;opacity:.5" onclick="confirmUserM()" disabled>Confirmer</button>
+    <button style="padding:10px;border-radius:12px;border:1px solid var(--border);background:none;color:#888;font-size:13px;font-family:inherit;cursor:pointer" onclick="skipWelcomeM()">Continuer sans sélection</button>
+  </div>
+</div>
+
+<div id="loading">
+  <div class="loading-logo">♪ AMAJAZZ</div>
+  <div class="loading-sub">Chargement…</div>
+  <div class="loading-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div style="flex:1">
+      <div class="top-bar-title">♪ AMAJAZZ</div>
+    </div>
+    <span id="user-badge-m" onclick="showWelcomeM()" style="display:none;font-size:12px;font-weight:600;color:rgba(255,255,255,.85);background:rgba(255,255,255,.12);border-radius:12px;padding:3px 10px;cursor:pointer;margin-right:6px"></span>
+    <span class="sync-dot" id="sync-dot"></span>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-top">
+        <h2>Tableau de bord</h2>
+        <p id="today-label"></p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c1"><div class="stat-v" id="s-morceaux">—</div><div class="stat-l">Morceaux</div></div>
+        <div class="stat-card c2"><div class="stat-v" id="s-membres">—</div><div class="stat-l">Musiciens</div></div>
+        <div class="stat-card c3"><div class="stat-v" id="s-sets">—</div><div class="stat-l">Répétitions</div></div>
+        <div class="stat-card c4"><div class="stat-v" id="s-concerts">—</div><div class="stat-l">Prestations</div></div>
+      </div>
+      <div id="dash-presences-banner" style="margin-bottom:10px;padding:0 2px"></div>
+      <div id="dash-upcoming"></div>
+      <div id="dash-absents-m" style="margin-top:10px;padding:0 2px"></div>
+    </div>
+
+    <!-- MORCEAUX -->
+    <div class="page" id="page-morceaux">
+      <div class="page-top" style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <h2>Morceaux</h2>
+          <p id="song-count-m"></p>
+        </div>
+        <button onclick="openSongModalM(null)" style="background:var(--nav-bg);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500">+ Ajouter</button>
+      </div>
+      <div id="song-list-m"></div>
+    </div>
+
+    <!-- RÉPÉTITIONS -->
+    <div class="page" id="page-sets">
+      <div class="page-top">
+        <h2>Répétitions</h2>
+        <p id="sets-count-m"></p>
+      </div>
+      <div id="set-list-m"></div>
+    </div>
+
+    <!-- PRESTATIONS -->
+    <div class="page" id="page-concerts">
+      <div class="page-top">
+        <h2>Prestations</h2>
+        <p id="concerts-count-m"></p>
+      </div>
+      <div id="concert-list-m"></div>
+    </div>
+
+    <!-- PLANNING -->
+    <div class="page" id="page-planning">
+      <div style="display:flex;border-bottom:2px solid var(--border);background:var(--bg)">
+        <button id="btn-m-cal" onclick="planningViewM('cal')" style="flex:1;padding:12px;border:none;background:none;font-size:13px;font-weight:700;color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-2px;cursor:pointer;font-family:inherit">📅 Calendrier</button>
+        <button id="btn-m-dispo" onclick="planningViewM('dispo')" style="flex:1;padding:12px;border:none;background:none;font-size:13px;font-weight:400;color:var(--text3);cursor:pointer;font-family:inherit">🗓 Disponibilités</button>
+      </div>
+      <div id="plan-m-cal">
+        <div class="cal-header">
+          <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+          <div class="cal-month-label" id="cal-label-m"></div>
+          <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid-m"></div>
+      </div>
+      <div id="plan-m-dispo" style="display:none;overflow-y:auto;padding-bottom:80px">
+        <div id="dispo-m-polls">
+          <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)">
+            <span style="font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Périodes</span>
+            <button onclick="dispoMNewPoll()" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">+ Nouvelle</button>
+          </div>
+          <div id="dispo-m-list" style="padding:12px 14px"></div>
+        </div>
+        <div id="dispo-m-detail" style="display:none">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10">
+            <button onclick="dispoMBack()" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--text);cursor:pointer">←</button>
+            <span id="dispo-m-title" style="font-size:15px;font-weight:700;color:var(--text);flex:1"></span>
+            <button onclick="_dispoMView=_dispoMView==='saisie'?'synthese':'saisie';dispoMRender()" id="dispo-m-toggle-btn" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer;color:var(--text2)">Synthese</button>
+          </div>
+          <div id="dispo-m-st" style="min-height:20px;padding:4px 16px;font-size:12px;color:var(--green);text-align:right"></div>
+          <div id="dispo-m-content"></div>
+        </div>
+      </div>
+    </div>
+    <div id="dispo-m-new-wrap" style="position:fixed;inset:0;z-index:99999;display:none;background:rgba(0,0,0,.6)">
+      <!-- Modale centrée verticalement avec hauteur fixe -->
+      <div style="position:absolute;bottom:0;left:0;right:0;background:var(--bg);border-radius:20px 20px 0 0">
+        <div style="padding:20px 18px 16px;display:flex;flex-direction:column;gap:14px">
+          <div id="dpm-title" style="font-size:18px;font-weight:700;color:var(--text)">Nouvelle période</div>
+          <input type="hidden" id="dpm-id" value="">
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase">Nom</div>
+            <input id="dpm-name" type="text" placeholder="ex: Ete 2026" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--text);font-family:inherit;outline:none;box-sizing:border-box">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase">Debut</div>
+              <input id="dpm-start" type="date" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 8px;font-size:13px;color:var(--text);font-family:inherit;outline:none;box-sizing:border-box">
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase">Fin</div>
+              <input id="dpm-end" type="date" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 8px;font-size:13px;color:var(--text);font-family:inherit;outline:none;box-sizing:border-box">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;padding-top:4px;padding-bottom:24px">
+            <button onclick="document.getElementById('dispo-m-new-wrap').style.display='none'" style="flex:1;padding:14px;border-radius:10px;border:1px solid var(--border);background:none;color:var(--text);font-size:14px;font-family:inherit;cursor:pointer">Annuler</button>
+            <button id="dpm-btn" onclick="dispoMCreatePoll()" style="flex:2;padding:14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer">Creer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUPE -->
+    <div class="page" id="page-membres">
+      <div class="page-top" style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <h2>Groupe</h2>
+          <p id="membres-count-m"></p>
+        </div>
+        <button onclick="openMemberModal(null)" style="background:var(--nav-bg);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500">+ Ajouter</button>
+      </div>
+      <div id="membre-list-m"></div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="nav-btn active" data-page="dashboard" onclick="goTo('dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span>Board</span>
+    </button>
+    <button class="nav-btn" data-page="morceaux" onclick="goTo('morceaux')">
+      <span class="nav-icon">🎵</span>
+      <span>Morceaux</span>
+    </button>
+    <button class="nav-btn" data-page="sets" onclick="goTo('sets')">
+      <span class="nav-icon">📋</span>
+      <span>Répét.</span>
+    </button>
+    <button class="nav-btn" data-page="concerts" onclick="goTo('concerts')">
+      <span class="nav-icon">🎤</span>
+      <span>Presta.</span>
+    </button>
+    <button class="nav-btn" data-page="planning" onclick="goTo('planning')">
+      <span class="nav-icon">📅</span>
+      <span>Planning</span>
+    </button>
+    <button class="nav-btn" data-page="membres" onclick="goTo('membres')">
+      <span class="nav-icon">👥</span>
+      <span>Groupe</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script>
+// ── CONFIG ──
+const SUPABASE_URL  = 'https://hirykfprszvqkeerpbtt.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpcnlrZnByc3p2cWtlZXJwYnR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MTYwMDQsImV4cCI6MjA5MTM5MjAwNH0.W5U0MsMq21j9Dsvw3MD3AyLnrOfyxz1dd31ziXe0wH8';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+let DB = { songs:[], members:[], sets:[], set_songs:[], concerts:[], concert_songs:[], events:[], preferences:[], event_attendance:[], availability_polls:[], availability_responses:[] };
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+// ── UTILS ──
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+function setSyncStatus(s){
+  const d = document.getElementById('sync-dot');
+  if(d) d.className = 'sync-dot'+(s==='loading'?' loading':s==='error'?' error':'');
+}
+const familyColors = {
+  'Soufflants':'#e87c7c','Guitares':'#7c9fe8','Basse':'#7ce8b8',
+  'Batterie':'#e8a87c','Chant':'#a87ce8','Clavier':'#5dc8a0','Autres':'#888'
+};
+
+// ── LOAD ──
+async function loadAll(){
+  const [songs,members,sets,set_songs,concerts,concert_songs,events,preferences,ev_att,av_polls,av_resp] = await Promise.all([
+    sb.from('songs').select('*').order('name'),
+    sb.from('members').select('*').order('prenom'),
+    sb.from('sets').select('*').order('name'),
+    sb.from('set_songs').select('*').order('position'),
+    sb.from('concerts').select('*').order('date'),
+    sb.from('concert_songs').select('*').order('position'),
+    sb.from('events').select('*').order('date'),
+    sb.from('preferences').select('*'),
+    sb.from('event_attendance').select('*'),
+    sb.from('availability_polls').select('*').order('date_start'),
+    sb.from('availability_responses').select('*'),
+  ]);
+  DB.songs          = songs.data          || [];
+  DB.members        = members.data        || [];
+  DB.sets           = sets.data           || [];
+  DB.set_songs      = set_songs.data      || [];
+  DB.concerts       = concerts.data       || [];
+  DB.concert_songs  = concert_songs.data  || [];
+  DB.events         = events.data         || [];
+  DB.preferences    = preferences.data    || [];
+  DB.event_attendance       = ev_att.data   || [];
+  DB.availability_polls     = av_polls.data  || [];
+  DB.availability_responses = av_resp.data   || [];
+}
+
+// ── NAVIGATION ──
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.querySelector('.nav-btn[data-page="'+page+'"]')?.classList.add('active');
+  document.getElementById('main')?.scrollTo(0,0);
+  const renders = {
+    dashboard:renderDashboard, morceaux:renderSongs,
+    sets:renderSets, concerts:renderConcerts,
+    planning:renderCalendar, membres:renderMembers,
+  };
+  if(renders[page]) renders[page]();
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0,10);
+
+  document.getElementById('today-label').textContent =
+    now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  document.getElementById('s-morceaux').textContent  = DB.songs.length;
+  document.getElementById('s-membres').textContent   = DB.members.length;
+  document.getElementById('s-sets').textContent      = DB.sets.length;
+  document.getElementById('s-concerts').textContent  = DB.concerts.length;
+
+  // Prochains événements
+  const nextRepets = DB.events
+    .filter(e=>e.date>=todayStr)
+    .sort((a,b)=>a.date.localeCompare(b.date))
+    .slice(0,3)
+    .map(e=>({
+      id:e.id, date:e.date, time:e.time,
+      label: e.set_id ? DB.sets.find(s=>s.id===e.set_id)?.name||'Répétition' : 'Répétition',
+      venue:e.venue||'', type:'repet', cancelled:!!e.cancelled
+    }));
+
+  const nextConcert = DB.concerts
+    .filter(c=>c.status!=='annule'&&c.date&&c.date>=todayStr)
+    .sort((a,b)=>a.date.localeCompare(b.date))[0]
+    || DB.concerts.filter(c=>c.status!=='annule'&&!c.date)[0];
+
+  const items = [...nextRepets];
+  if(nextConcert) items.push({
+    date:nextConcert.date||null, time:nextConcert.time,
+    label:nextConcert.name, venue:nextConcert.venue||'',
+    type:'concert', status:nextConcert.status
+  });
+
+
+  // Bannière présences non répondues
+  (()=>{
+    const el = document.getElementById('dash-presences-banner'); if(!el) return;
+    const myId = parseInt(_currentUserId||0);
+    if(!myId){ el.innerHTML=''; return; }
+    const today = new Date().toISOString().slice(0,10);
+    // Prochaines répétitions sans réponse du musicien connecté
+    const pending = DB.events
+      .filter(e=>e.date>=today && e.type!=='prestation' && !e.cancelled)
+      .sort((a,b)=>a.date.localeCompare(b.date))
+      .slice(0,4)
+      .filter(e=>{
+        const att = DB.event_attendance.find(a=>parseInt(a.event_id)===e.id && parseInt(a.member_id)===myId);
+        return !att; // pas encore répondu
+      });
+    if(!pending.length){ el.innerHTML=''; return; }
+    const set = pending[0].set_id ? DB.sets.find(s=>s.id===pending[0].set_id) : null;
+    const d = new Date(pending[0].date+'T12:00:00');
+    const dateStr = d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    const time = pending[0].time ? ' · '+pending[0].time.slice(0,5) : '';
+    el.innerHTML = `<div onclick="fpmOpenDate(${pending[0].id})" style="
+        background:rgba(185,106,40,.08);
+        border:1px solid rgba(185,106,40,.3);
+        border-left:4px solid var(--accent);
+        border-radius:12px;
+        padding:12px 16px;
+        cursor:pointer;
+        display:flex;align-items:center;gap:12px;
+      ">
+      <span style="font-size:24px;flex-shrink:0">🗓️</span>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:var(--accent)">Indiquer ta présence</div>
+        <div style="font-size:12px;color:var(--text);margin-top:2px">${esc(set?.name||'Répétition')} — ${dateStr}${time}</div>
+        ${pending.length>1?`<div style="font-size:11px;color:var(--text3);margin-top:2px">+${pending.length-1} autre${pending.length>2?'s':''} date${pending.length>2?'s':''} sans réponse</div>`:''}
+      </div>
+      <span style="font-size:20px;color:var(--accent)">›</span>
+    </div>`;
+  })();
+
+  // Absents prochaine répétition
+  (()=>{
+    const el=document.getElementById('dash-absents-m'); if(!el) return;
+    const today=new Date().toISOString().slice(0,10);
+    const now2=new Date();
+    const dow2=now2.getDay();
+    const useNext=dow2===5||dow2===6||dow2===0;
+    const mon=new Date(now2);
+    mon.setDate(now2.getDate()+(dow2===0?-6:1-dow2)+(useNext?7:0));
+    mon.setHours(0,0,0,0);
+    const sun=new Date(mon); sun.setDate(mon.getDate()+6); sun.setHours(23,59,59,999);
+    const wStart=mon.toISOString().slice(0,10);
+    const wEnd=sun.toISOString().slice(0,10);
+    const next2Evts=DB.events.filter(e=>e.date>=wStart&&e.date<=wEnd&&e.type!=='prestation'&&!e.cancelled).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!next2Evts.length){el.innerHTML='';return;}
+    const blocks=next2Evts.map(evt=>{
+      const absents=DB.event_attendance.filter(a=>parseInt(a.event_id)===evt.id&&a.status==='absent')
+        .map(a=>DB.members.find(m=>m.id===a.member_id)).filter(Boolean);
+      if(!absents.length) return '';
+      const set=evt.set_id?DB.sets.find(s=>s.id===evt.set_id):null;
+      const d=new Date(evt.date+'T12:00:00');
+      return `<div style="padding:10px 14px;background:rgba(231,76,60,.07);border:1px solid rgba(231,76,60,.2);border-left:3px solid var(--red);border-radius:10px;margin-bottom:6px">
+        <div style="font-size:11px;font-weight:600;color:var(--red);margin-bottom:4px">❌ Absents — ${esc(set?.name||'Répétition')} · ${d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</div>
+        <div style="font-size:13px;color:var(--text)">${absents.map(m=>esc(m.prenom+' '+(m.nom||''))).join(', ')}</div>
+      </div>`;
+    }).filter(Boolean).join('');
+    el.innerHTML=blocks||'';
+  })();
+
+  const container = document.getElementById('dash-upcoming');
+  if(!items.length){
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📅</div><p>Aucun événement à venir.</p></div>';
+    return;
+  }
+  container.innerHTML = items.map(e=>{
+    const d = e.date ? new Date(e.date+'T12:00:00') : null;
+    const dateShort = d
+      ? d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})
+      : 'Date ?';
+    const timeStr = e.time ? e.time.slice(0,5) : '';
+    const dest = e.type==='concert' ? 'concerts' : 'sets';
+    const icon = e.type==='concert' ? '🎤' : '🎵';
+    const badgeClass = e.type==='concert' ? `badge-${e.status||'projet'}` : 'badge-repet';
+    const badgeText = e.type==='concert' ? (e.status==='confirme'?'Confirmé':'Projet') : 'Répét.';
+    const isCancelled = e.type==='repet' && e.cancelled;
+    return `<div class="event-card-compact" onclick="goTo('${dest}')" style="position:relative;overflow:hidden;${isCancelled?'background:rgba(231,76,60,.04);border-color:rgba(231,76,60,.25);':''};opacity:${isCancelled?.7:1}">
+      ${isCancelled?`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+        <div style="color:rgba(231,76,60,.5);font-size:18px;font-weight:900;letter-spacing:4px;transform:rotate(-8deg);text-transform:uppercase;font-family:'Bebas Neue',sans-serif">ANNULÉE</div>
+      </div>`:''}
+      <div class="event-compact-icon">${icon}</div>
+      <div class="event-compact-info" style="${isCancelled?'text-decoration:line-through;color:var(--red);':''}">
+        <div class="event-compact-title" style="${isCancelled?'color:var(--red);':''}">${esc(e.label)}</div>
+        <div class="event-compact-meta">${dateShort}${timeStr?' · '+timeStr:''}${e.venue?' · '+esc(e.venue):''}</div>
+      </div>
+      <span class="event-badge ${badgeClass}" style="flex-shrink:0;${isCancelled?'background:rgba(231,76,60,.15);color:var(--red);':''}">${isCancelled?'Annulée':badgeText}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── MORCEAUX ──
+function renderSongs(){
+  const el = document.getElementById('song-list-m');
+  document.getElementById('song-count-m').textContent = DB.songs.length+' morceau'+(DB.songs.length>1?'x':'');
+  if(!DB.songs.length){
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🎵</div><p>Aucun morceau enregistré.</p></div>';
+    return;
+  }
+  el.innerHTML = DB.songs.map((s,i)=>`
+    <div class="song-row" onclick="openSongModalM(${s.id})" style="cursor:pointer">
+      <div class="song-num">${i+1}</div>
+      <div class="song-info">
+        <div class="song-name">${esc(s.name)}</div>
+        ${s.artist?`<div class="song-artist">${esc(s.artist)}</div>`:''}
+        ${s.notes?`<div class="song-notes">📝 ${esc(s.notes)}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
+        ${s.key?`<span class="tag tag-key">${esc(s.key)}</span>`:''}
+        ${s.tempo?`<span class="tag tag-tempo">♩${s.tempo}</span>`:''}
+        ${s.folder_link?`<a href="${esc(s.folder_link)}" target="_blank" onclick="event.stopPropagation()" style="font-size:16px;text-decoration:none">📂</a>`:''}
+        <span style="font-size:10px;color:var(--text3)">✎</span>
+      </div>
+    </div>`).join('');
+}
+
+// ── RÉPÉTITIONS ──
+function renderSets(){
+  const el = document.getElementById('set-list-m');
+  document.getElementById('sets-count-m').textContent = DB.sets.length+' répétition'+(DB.sets.length>1?'s':'');
+  if(!DB.sets.length){
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>Aucune répétition créée.</p></div>';
+    return;
+  }
+  el.innerHTML = DB.sets.map(set=>{
+    const songRows = DB.set_songs.filter(ss=>ss.set_id===set.id).sort((a,b)=>a.position-b.position);
+    const songs = songRows.map(ss=>DB.songs.find(s=>s.id===ss.song_id)).filter(Boolean);
+    const dur = songs.reduce((a,s)=>a+(s.duration||0),0);
+    const songRows2 = [...songRows].sort((a,b)=>(b.priority||0)-(a.priority||0)||(a.position||0)-(b.position||0));
+    const songsHtml = songRows2.map((ss,i)=>{
+      const s = DB.songs.find(x=>x.id===ss.song_id);
+      if(!s) return '';
+      const prio = ss.priority||0;
+      return `<div class="set-song-item">
+        <div class="prio-dot-m prio-${prio}m" onclick="setPriorityM(${set.id},${s.id},${prio})" title="Changer la priorité"></div>
+        <span class="set-song-num">${i+1}.</span>
+        <span class="set-song-name" style="${prio===2?'font-weight:600;color:var(--text)':prio===1?'color:var(--text)':''}">${esc(s.name)}${s.key?` <span style="color:var(--accent2);font-size:10px">${esc(s.key)}</span>`:''}</span>
+      </div>
+      ${ss.set_notes?`<div class="set-note">⚠ ${esc(ss.set_notes)}</div>`:''}
+      ${s.notes?`<div class="set-note" style="color:var(--text3);font-style:italic">📝 ${esc(s.notes)}</div>`:''}`;
+    }).join('');
+    return `<div class="set-card" onclick="handleSetTap(${set.id},event)">
+      <div class="set-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+        <div style="flex:1">
+          <div class="set-name" style="display:flex;align-items:center;gap:6px">${esc(set.name)}${set.default_absent?'<span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(231,76,60,.12);color:var(--red);font-weight:600">🚫 Creuse</span>':''}</div>
+          <div class="set-meta">${songs.length} morceau${songs.length>1?'x':''} ${dur?'· ~'+dur+' min':''}</div>
+        </div>
+        <button onclick="fpmOpen(${set.id})" style="flex-shrink:0;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer" title="Feuille présentielle">👥</button>
+        <button onclick="openEditPanel('set',${set.id})" style="flex-shrink:0;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text2);cursor:pointer;font-family:inherit">✏️ Modifier</button>
+      </div>
+      ${songsHtml?`<div class="set-songs">${songsHtml}</div>`:''}
+      <button class="pref-btn" onclick="openPrefPanel(${set.id}, '${esc(set.name)}');">🎵 Préférences des musiciens</button>
+    ${songs.length?`<button class="synth-btn" onclick="openSynthPanel(${set.id}, null, '${esc(set.name)}')">📊 Synthèse du programme</button>`:''}
+    ${songs.length?`<button class="set-print-btn" onclick="printSet(${set.id})">🖨 Imprimer le programme</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── PRESTATIONS ──
+function getConcertSongs(concertId, setId){
+  const overrides = DB.concert_songs.filter(cs=>cs.concert_id===concertId).sort((a,b)=>a.position-b.position);
+  if(overrides.length) return overrides;
+  if(!setId) return [];
+  return DB.set_songs.filter(ss=>ss.set_id===setId).sort((a,b)=>a.position-b.position)
+    .map(ss=>({concert_id:concertId, song_id:ss.song_id, position:ss.position, notes:ss.set_notes||null}));
+}
+
+function renderConcerts(){
+  const el = document.getElementById('concert-list-m');
+  const total = DB.concerts.filter(c=>c.status!=='annule').length;
+  document.getElementById('concerts-count-m').textContent = DB.concerts.length+' prestation'+(DB.concerts.length>1?'s':'');
+  if(!DB.concerts.length){
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🎤</div><p>Aucune prestation enregistrée.</p></div>';
+    return;
+  }
+  const statusLabel = {projet:'Projet',confirme:'Confirmé',annule:'Annulé'};
+  const sorted = [...DB.concerts].sort((a,b)=>{
+    if(!a.date&&!b.date) return 0;
+    if(!a.date) return 1; if(!b.date) return -1;
+    return a.date.localeCompare(b.date);
+  });
+  el.innerHTML = sorted.map(c=>{
+    const status = c.status||'confirme';
+    const set = c.set_id ? DB.sets.find(s=>s.id===c.set_id) : null;
+    const dateBlock = c.date ? (()=>{
+      const d = new Date(c.date+'T12:00:00');
+      return `<div class="concert-date-block">
+        <div class="concert-day">${d.getDate()}</div>
+        <div class="concert-month">${d.toLocaleDateString('fr-FR',{month:'short'})}</div>
+        <div class="concert-year">${d.getFullYear()}</div>
+      </div>`;
+    })() : `<div class="concert-date-block" style="min-width:48px;display:flex;align-items:center;justify-content:center"><span style="font-size:20px">?</span></div>`;
+
+    const cSongs = getConcertSongs(c.id, c.set_id);
+    const songsHtml = cSongs.length ? `
+      <div class="concert-songs">
+        <div class="csp-title">Programme · ${cSongs.length} morceau${cSongs.length>1?'x':''}</div>
+        ${cSongs.map((cs,i)=>{
+          const s = DB.songs.find(x=>x.id===cs.song_id);
+          if(!s) return '';
+          const allNotes = [s.notes, cs.notes].filter(Boolean).join(' — ');
+          return `<div class="csp-row">
+            <span class="csp-num">${i+1}.</span>
+            <span class="csp-name">${esc(s.name)}${s.key?` <span style="color:var(--accent2);font-size:10px">${esc(s.key)}</span>`:''}</span>
+          </div>
+          ${allNotes?`<div class="csp-note">⚠ ${esc(allNotes)}</div>`:''}`;
+        }).join('')}
+      </div>
+      <button class="pref-btn" style="margin:4px 16px 0;width:calc(100% - 32px)" onclick="openPrefPanel(${c.set_id||0}, '${esc(c.name)}')">🎵 Préférences des musiciens</button>
+      ${cSongs.length?`<button class="synth-btn" style="margin:4px 16px 0;width:calc(100% - 32px)" onclick="openSynthPanel(${c.set_id||0}, getConcertSongs(${c.id},${c.set_id||'null'}), '${esc(c.name)}')">📊 Synthèse de la prestation</button>`:''}
+      <button class="concert-print-btn" onclick="printConcert(${c.id})">🖨 Imprimer la prestation</button>
+    ` : '';
+
+    return `<div class="concert-card statut-${status}">
+      <div class="concert-header">
+        ${dateBlock}
+        <div class="concert-info">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between">
+          <button onclick="openEditPanel('concert',${c.id})" style="margin-left:auto;flex-shrink:0;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text2);cursor:pointer;font-family:inherit">✏️ Modifier</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="concert-name">${esc(c.name)}</div>
+            <span class="event-badge badge-${status}">${statusLabel[status]||status}</span>
+          </div>
+          <div class="concert-venue">${c.date&&c.time?c.time.slice(0,5)+' · ':''}${esc(c.venue||'Lieu à définir')}</div>
+          ${set?`<div class="concert-set-badge">♪ ${esc(set.name)}</div>`:''}
+          ${c.notes?`<div class="concert-notes-text">${esc(c.notes)}</div>`:''}
+        </div>
+      </div>
+      ${songsHtml}
+    </div>`;
+  }).join('');
+}
+
+// ── PLANNING ──
+function renderCalendar(){
+  const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const days = ['L','M','M','J','V','S','D'];
+  const today = new Date();
+  const firstDay = new Date(calYear, calMonth, 1);
+  const lastDay  = new Date(calYear, calMonth+1, 0);
+  let startDow = firstDay.getDay()-1; if(startDow<0) startDow=6;
+
+  document.getElementById('cal-label-m').textContent = months[calMonth]+' '+calYear;
+  const subM = document.getElementById('planning-sub-m');
+  if(subM) subM.textContent =
+    DB.events.filter(e=>e.date.startsWith(calYear+'-'+String(calMonth+1).padStart(2,'0'))).length+' événement(s) ce mois';
+
+  const allEvts = [
+    ...DB.events.map(e=>({date:e.date, label:'Répét.', css:'repet'})),
+    ...DB.concerts.map(c=>({date:c.date, label:'★ '+c.name, css:'concert'})),
+  ];
+
+  let html = days.map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+  for(let i=0;i<startDow;i++){
+    const d = new Date(calYear, calMonth, -startDow+i+1);
+    html += `<div class="cal-cell dim"><div class="cal-date-num">${d.getDate()}</div></div>`;
+  }
+  for(let d=1;d<=lastDay.getDate();d++){
+    const isToday = d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    const dateStr = calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const evts = allEvts.filter(e=>e.date===dateStr);
+    html += `<div class="cal-cell">
+      <div class="cal-date-num${isToday?' today':''}">${d}</div>
+      ${evts.map(e=>`<div class="cal-ev ${e.css}">${esc(e.label)}</div>`).join('')}
+    </div>`;
+  }
+  const total = startDow + lastDay.getDate();
+  const rem = (7-(total%7))%7;
+  for(let i=1;i<=rem;i++) html += `<div class="cal-cell dim"><div class="cal-date-num">${i}</div></div>`;
+
+  document.getElementById('cal-grid-m').innerHTML = html;
+}
+
+window.calNav = function(dir){
+  calMonth += dir;
+  if(calMonth<0){calMonth=11;calYear--}
+  if(calMonth>11){calMonth=0;calYear++}
+  renderCalendar();
+};
+
+// ── MEMBRES ──
+function renderMembers(){
+  const el = document.getElementById('membre-list-m');
+  document.getElementById('membres-count-m').textContent = DB.members.length+' musicien'+(DB.members.length>1?'s':'');
+  if(!DB.members.length){
+    el.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><p>Aucun musicien enregistré.</p></div>';
+    return;
+  }
+  const families = [...new Set(DB.members.map(m=>m.family))].filter(Boolean);
+  el.innerHTML = families.map(fam=>{
+    const color = familyColors[fam]||'#888';
+    const members = DB.members.filter(m=>m.family===fam);
+    return `<div class="family-title" style="color:${color}">${fam}</div>
+      <div class="member-grid">
+        ${members.map(m=>`<div class="member-card" onclick="openMemberModal(${m.id})">
+          <div class="member-avatar" style="background:${color}">${esc(m.avatar||(m.prenom||'?').charAt(0).toUpperCase())}</div>
+          <div class="member-name">${esc(m.prenom)}${m.nom?' '+esc(m.nom):''}</div>
+          ${m.pseudo?`<div class="member-pseudo">"${esc(m.pseudo)}"</div>`:''}
+          <div class="member-instrument">${esc(m.instrument||m.family||'')}</div>
+          ${(m.unavailable_days&&m.unavailable_days.length)?`<div style="font-size:10px;color:var(--red);margin-top:4px">🚫 ${m.unavailable_days.map(d=>DAY_NAMES_M[d]).join(', ')}</div>`:''}
+          <div style="font-size:10px;color:var(--text3);margin-top:6px">✎ Modifier</div>
+        </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+// ── IMPRESSION ──
+function buildPrintRows(songs, notesMap){
+  return songs.map((entry,i)=>{
+    const s = DB.songs.find(x=>x.id===(entry.song_id||entry.id));
+    if(!s) return '';
+    const note = [notesMap?notesMap[s.id]:null, entry.notes, s.notes].filter(Boolean).join(' — ');
+    const improvs = DB.members.filter(m=>{
+      const p = DB.preferences.find(pr=>pr.member_id===m.id&&pr.song_id===s.id);
+      return p?.impro;
+    });
+    return `<tr>
+      <td style="padding:8px;text-align:center;font-size:12px;color:#888">${i+1}</td>
+      <td style="padding:8px">
+        <strong style="font-size:13px">${esc(s.name)}</strong>
+        ${s.artist?`<span style="color:#888;font-size:11px"> — ${esc(s.artist)}</span>`:''}
+        ${note?`<div style="font-size:11px;color:#e6860a;margin-top:3px">⚠ ${esc(note)}</div>`:''}
+      </td>
+      <td style="padding:8px;font-size:12px;font-weight:600">${s.key||''}</td>
+      <td style="padding:8px;font-size:11px;color:#555;text-align:center">${s.tempo||''}</td>
+      <td style="padding:8px;font-size:11px;color:#1a6faf;font-style:italic">${improvs.map(m=>m.prenom).join(', ')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openPrint(html){
+  const win = window.open('','_blank');
+  if(win){ win.document.write(html); win.document.close(); }
+  else alert('Autorisez les popups pour imprimer.');
+}
+
+function printSet(setId){
+  const set = DB.sets.find(x=>x.id===setId);
+  if(!set) return;
+  const rows = DB.set_songs.filter(ss=>ss.set_id===setId).sort((a,b)=>a.position-b.position);
+  const notesMap = {};
+  rows.forEach(ss=>{ if(ss.set_notes) notesMap[ss.song_id]=ss.set_notes; });
+  openPrint(buildPrintPage(set.name, 'Programme de répétition', '', '', '', buildPrintRows(rows, notesMap)));
+}
+
+function printConcert(concertId){
+  const c = DB.concerts.find(x=>x.id===concertId);
+  if(!c) return;
+  const cSongs = getConcertSongs(concertId, c.set_id);
+  const dateStr = c.date ? new Date(c.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : 'Date à confirmer';
+  openPrint(buildPrintPage(c.name, c.set_id?'♩ '+DB.sets.find(s=>s.id===c.set_id)?.name:'', dateStr, c.time?.slice(0,5)||'', c.venue||'', buildPrintRows(cSongs, null)));
+}
+
+function buildPrintPage(title, subtitle, dateStr, timeStr, venue, rows){
+  return `<!DOCTYPE html><!-- v2026-05-30-3 --><html lang="fr"><head><meta charset="UTF-8"><title>${title}</title>
+  <style>
+    body{font-family:'DM Sans',sans-serif;color:#1a1a1a;padding:0;margin:0}
+    @page{size:A4;margin:16mm}
+    .header{display:flex;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #1a1a1a;margin-bottom:18px}
+    .title{font-family:sans-serif;font-size:22px;font-weight:700}
+    .sub{font-size:12px;color:#888;font-style:italic;margin-top:2px}
+    .meta{font-size:12px;color:#555;margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
+    table{width:100%;border-collapse:collapse}
+    thead tr{background:#1a1a1a;color:#fff}
+    th{padding:8px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+    tbody tr{border-bottom:1px solid #e0e0e0}
+    tbody tr:nth-child(even){background:#f9f9f9}
+    .footer{margin-top:16px;padding-top:8px;border-top:1px solid #ccc;font-size:10px;color:#aaa;display:flex;justify-content:space-between}
+    @media print{thead tr{background:#1a1a1a!important;-webkit-print-color-adjust:exact}}
+  </style></head><body>
+  <div class="header">
+    <div>
+      <div class="title">♪ AMAJAZZ — ${title}</div>
+      ${subtitle?`<div class="sub">${subtitle}</div>`:''}
+      <div class="meta">
+        ${dateStr?`<span>📅 ${dateStr}${timeStr?' · '+timeStr:''}</span>`:''}
+        ${venue?`<span>📍 ${venue}</span>`:''}
+      </div>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Morceau</th><th>Ton.</th><th>BPM</th><th>Impro</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="footer">
+    <span>AMAJAZZ Band Manager</span>
+    <span>Imprimé le ${new Date().toLocaleDateString('fr-FR')}</span>
+  </div>
+  <script>window.onload=()=>window.print()<\/script>
+  </body></html>`;
+}
+
+// ── PREFERENCES MOBILE ──
+let _prefSetId = null;
+let _prefMemberId = null;
+let _currentUserId = localStorage.getItem('amajazz_user_id') || null;
+const interestLabels = ['😐 Non','😊 Moyen','🔥 Oui !'];
+
+function openPrefPanel(setId, title){
+  _prefSetId = setId;
+  _prefMemberId = _currentUserId || (DB.members.length ? DB.members[0].id : null);
+  document.getElementById('pref-sheet-title').textContent = '🎵 ' + title;
+  renderPrefUserBanner();
+  renderPrefMembers();
+  renderPrefBody();
+  document.getElementById('pref-panel').classList.add('open');
+  document.getElementById('pref-save-status-m').textContent = '';
+}
+
+function renderPrefUserBanner(){
+  const banner = document.getElementById('pref-user-banner');
+  const m = _currentUserId ? DB.members.find(x=>x.id==_currentUserId) : null;
+  if(!m){ banner.style.display='none'; return; }
+  const famCols = {
+    'Cordes':['#e67e22','rgba(230,126,34,.18)'],
+    'Cuivres':['#e74c3c','rgba(231,76,60,.18)'],
+    'Bois':['#27ae60','rgba(39,174,96,.18)'],
+    'Claviers':['#2980b9','rgba(41,128,185,.18)'],
+    'Percussions':['#8e44ad','rgba(142,68,173,.18)'],
+    'Voix':['#f39c12','rgba(243,156,18,.18)'],
+  };
+  const [col,bg] = famCols[m.family]||['#888','rgba(136,136,136,.15)'];
+  const dot = document.getElementById('pref-user-dot');
+  dot.style.background=bg; dot.style.color=col;
+  dot.textContent = m.avatar||(m.prenom?m.prenom[0].toUpperCase():'?');
+  document.getElementById('pref-user-name').textContent = (m.prenom||'')+(m.nom?' '+m.nom:'');
+  banner.style.display='flex';
+}
+
+function closePrefPanel(e){
+  if(e.target === document.getElementById('pref-panel')) closePrefPanelDirect();
+}
+function closePrefPanelDirect(){
+  document.getElementById('pref-panel').classList.remove('open');
+}
+
+function renderPrefMembers(){
+  const bar = document.getElementById('pref-member-bar');
+  bar.innerHTML = DB.members.map(m=>`
+    <div class="pref-member-chip ${m.id===_prefMemberId?'active':''}"
+      onclick="selectPrefMember(${m.id})">
+      ${esc(m.prenom)}
+    </div>`).join('');
+}
+
+function selectPrefMember(memberId){
+  _prefMemberId = memberId;
+  renderPrefMembers();
+  renderPrefBody();
+}
+
+function renderPrefBody(){
+  const body = document.getElementById('pref-sheet-body');
+  if(!_prefSetId || !_prefMemberId){
+    body.innerHTML = '<div class="empty"><p>Sélectionnez un musicien.</p></div>';
+    return;
+  }
+  const songIds = DB.set_songs.filter(ss=>ss.set_id===_prefSetId)
+    .sort((a,b)=>a.position-b.position).map(ss=>ss.song_id);
+  const songs = songIds.map(id=>DB.songs.find(s=>s.id===id)).filter(Boolean);
+  if(!songs.length){
+    body.innerHTML = '<div class="empty"><p>Aucun morceau dans ce set.</p></div>';
+    return;
+  }
+  body.innerHTML = songs.map((s,i)=>{
+    const p = DB.preferences.find(pr=>pr.set_id==_prefSetId && pr.member_id==_prefMemberId && pr.song_id==s.id);
+    const interest = p?.interest ?? null;
+    const impro = p?.impro ?? false;
+    return `<div class="pref-song-card">
+      <div class="pref-song-card-name">${i+1}. ${esc(s.name)}${s.key?` <span style="color:var(--accent2);font-size:11px">${esc(s.key)}</span>`:''}</div>
+      <div class="interest-row">
+        ${[0,1,2].map(v=>`<div class="interest-chip ${interest===v?'active-'+v:''}"
+          onclick="mSetInterest(${s.id},${v})">${interestLabels[v]}</div>`).join('')}
+      </div>
+      <div class="impro-row">
+        <span class="impro-label">Solo / Improvisation</span>
+        <label class="impro-toggle">
+          <input type="checkbox" ${impro?'checked':''} onchange="mSetImpro(${s.id},this.checked)">
+          <span class="impro-slider"></span>
+        </label>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function mSetInterest(songId, value){
+  if(!_prefSetId||!_prefMemberId) return;
+  const p = DB.preferences.find(pr=>pr.set_id==_prefSetId&&pr.member_id==_prefMemberId&&pr.song_id==songId);
+  const payload = {set_id:_prefSetId, member_id:_prefMemberId, song_id:songId, interest:value, impro:p?.impro??false};
+  await mUpsertPref(payload);
+  renderPrefBody();
+}
+
+async function mSetImpro(songId, value){
+  if(!_prefSetId||!_prefMemberId) return;
+  const p = DB.preferences.find(pr=>pr.set_id==_prefSetId&&pr.member_id==_prefMemberId&&pr.song_id==songId);
+  const payload = {set_id:_prefSetId, member_id:_prefMemberId, song_id:songId, interest:p?.interest??null, impro:value};
+  await mUpsertPref(payload);
+}
+
+async function mUpsertPref(payload){
+  const status = document.getElementById('pref-save-status-m');
+  status.textContent = '⟳ Sauvegarde…';
+  try {
+    const existing = DB.preferences.find(p=>p.set_id==payload.set_id&&p.member_id==payload.member_id&&p.song_id==payload.song_id);
+    let error;
+    if(existing){
+      ({error} = await sb.from('preferences').update({interest:payload.interest,impro:payload.impro}).eq('id',existing.id));
+    } else {
+      ({error} = await sb.from('preferences').insert(payload));
+    }
+    if(error) throw error;
+    const idx = DB.preferences.findIndex(p=>p.set_id==payload.set_id&&p.member_id==payload.member_id&&p.song_id==payload.song_id);
+    if(idx>=0) DB.preferences[idx] = {...DB.preferences[idx],...payload};
+    else DB.preferences.push({...payload, id:Date.now()});
+    status.textContent = '✓ Sauvegardé';
+    setTimeout(()=>{ status.textContent=''; }, 2000);
+  } catch(e){
+    status.textContent = '✗ Erreur';
+  }
+}
+
+// ── SYNTHÈSE MOBILE ──
+function openSynthPanel(setId, songList, title){
+  document.getElementById('synth-sheet-title').textContent = '📊 ' + title;
+  renderSynthBody(setId, songList);
+  document.getElementById('synth-panel').classList.add('open');
+}
+function closeSynthPanel(e){
+  if(e.target===document.getElementById('synth-panel')) closeSynthPanelDirect();
+}
+function closeSynthPanelDirect(){
+  document.getElementById('synth-panel').classList.remove('open');
+}
+
+function renderSynthBody(setId, cSongList){
+  const body = document.getElementById('synth-body');
+  // Use set_songs or concert_songs depending on what was passed
+  const rawRows = cSongList || DB.set_songs.filter(ss=>ss.set_id===setId).sort((a,b)=>a.position-b.position);
+  const songRows = [...rawRows].sort((a,b)=>(b.priority||0)-(a.priority||0)||(a.position||0)-(b.position||0));
+  const songs = songRows.map(r=>DB.songs.find(s=>s.id===(r.song_id||r.id))).filter(Boolean);
+
+  if(!songs.length){
+    body.innerHTML='<div class="empty"><p>Aucun morceau dans ce programme.</p></div>';
+    return;
+  }
+
+  const interestIcon  = {0:'✗', 1:'~', 2:'✓'};
+  const interestColor = {0:'#c93a3a', 1:'#b8860b', 2:'#2a9e78'};
+  const interestLabel = {0:'Non', 1:'Moyen', 2:'Oui !'};
+
+  body.innerHTML = songs.map((s,i)=>{
+    const row = songRows[i];
+    const noteSet  = row?.set_notes || row?.notes || '';
+    const noteSong = s.notes || '';
+    const allNotes = [noteSet, noteSong].filter(Boolean).join(' — ');
+
+    const memberPrefs = DB.members.map(m=>({
+      m,
+      p: setId ? DB.preferences.find(pr=>pr.set_id==setId&&pr.member_id==m.id&&pr.song_id==s.id) : null
+    }));
+    const enthousiastes = memberPrefs.filter(x=>x.p?.interest===2);
+    const impros = memberPrefs.filter(x=>x.p?.impro);
+    const color = familyColors;
+
+    return `<div class="synth-song-card">
+      <div class="synth-song-title">${i+1}. ${esc(s.name)}</div>
+      ${s.artist?`<div class="synth-song-artist">${esc(s.artist)}</div>`:''}
+      ${allNotes?`<div class="synth-song-notes">⚠ ${esc(allNotes)}</div>`:''}
+      <div class="synth-badges">
+        ${s.key?`<span class="synth-badge" style="background:rgba(42,95,160,.12);color:var(--accent2)">${esc(s.key)}</span>`:''}
+        ${s.tempo?`<span class="synth-badge" style="background:rgba(42,158,120,.12);color:var(--green)">♩${s.tempo}</span>`:''}
+        ${enthousiastes.length?`<span class="synth-badge synth-badge-yes">✓ ${enthousiastes.length} partant${enthousiastes.length>1?'s':''}</span>`:''}
+        ${impros.length?`<span class="synth-badge synth-badge-impro">🎸 ${impros.map(x=>x.m.prenom).join(', ')}</span>`:''}
+      </div>
+      ${impros.length?`<div class="synth-members">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;font-weight:600">Impros / Solos</div>
+        ${impros.map(({m})=>{
+          const bg = familyColors[m.family]||'#888';
+          return `<div class="synth-member-row">
+            <div class="synth-avatar" style="background:${bg}">${esc(m.avatar||(m.prenom||'?').charAt(0))}</div>
+            <span class="synth-member-name">${esc(m.prenom)}</span>
+            <span class="synth-impro-tag">🎸 impro</span>
+          </div>`;
+        }).join('')}
+      </div>`:''} 
+    </div>`;
+  }).join('');
+}
+
+// ── MEMBERS MODAL ──
+let _editMemberId = null;
+
+function openMemberModal(id){
+  _editMemberId = id;
+  const m = id ? DB.members.find(x=>x.id===id) : {};
+  document.getElementById('member-modal-title').textContent = id ? 'Modifier le musicien' : 'Nouveau musicien';
+  document.getElementById('mf-prenom').value    = m?.prenom||'';
+  document.getElementById('mf-nom').value       = m?.nom||'';
+  document.getElementById('mf-pseudo').value    = m?.pseudo||'';
+  document.getElementById('mf-family').value    = m?.family||'Soufflants';
+  document.getElementById('mf-instrument').value= m?.instrument||'';
+  document.getElementById('mf-avatar').value    = m?.avatar||'';
+  _mfUnavailDays = (m && m.unavailable_days) ? m.unavailable_days.slice() : [];
+  renderMfUnavailDays();
+  document.getElementById('member-delete-btn').style.display = id ? 'block' : 'none';
+  const overlay = document.getElementById('member-modal-overlay');
+  overlay.style.display = 'flex';
+}
+
+function closeMemberModal(e){
+  if(e.target===document.getElementById('member-modal-overlay'))
+    document.getElementById('member-modal-overlay').style.display='none';
+}
+
+async function saveMemberM(){
+  const prenom = document.getElementById('mf-prenom').value.trim();
+  if(!prenom){ alert('Le prénom est requis'); return; }
+  const payload = {
+    prenom,
+    nom:       document.getElementById('mf-nom').value.trim()||null,
+    pseudo:    document.getElementById('mf-pseudo').value.trim()||null,
+    family:    document.getElementById('mf-family').value,
+    instrument:document.getElementById('mf-instrument').value.trim()||null,
+    avatar:    document.getElementById('mf-avatar').value.trim()||null,
+    unavailable_days: _mfUnavailDays.slice(),
+  };
+  setSyncStatus('loading');
+  try {
+    if(_editMemberId) await sb.from('members').update(payload).eq('id',_editMemberId);
+    else await sb.from('members').insert(payload);
+    await loadAll();
+    document.getElementById('member-modal-overlay').style.display='none';
+    renderMembers();
+    setSyncStatus('ok');
+  } catch(e){ setSyncStatus('error'); alert('Erreur: '+e.message); }
+}
+
+async function deleteMemberM(){
+  if(!_editMemberId||!confirm('Supprimer ce musicien ?')) return;
+  setSyncStatus('loading');
+  try {
+    await sb.from('members').delete().eq('id',_editMemberId);
+    await loadAll();
+    document.getElementById('member-modal-overlay').style.display='none';
+    renderMembers();
+    setSyncStatus('ok');
+  } catch(e){ setSyncStatus('error'); alert('Erreur: '+e.message); }
+}
+
+// ── SONGS MODAL ──
+let _editSongId = null;
+
+function openSongModalM(id){
+  _editSongId = id;
+  const s = id ? DB.songs.find(x=>x.id===id) : {};
+  document.getElementById('song-modal-title-m').textContent = id ? 'Modifier le morceau' : 'Nouveau morceau';
+  document.getElementById('sf-name').value     = s?.name||'';
+  document.getElementById('sf-artist').value   = s?.artist||'';
+  document.getElementById('sf-key').value      = s?.key||'';
+  document.getElementById('sf-tempo').value    = s?.tempo||'';
+  document.getElementById('sf-style').value    = s?.style||'';
+  document.getElementById('sf-duration').value = s?.duration||'';
+  document.getElementById('sf-notes').value    = s?.notes||'';
+  document.getElementById('sf-link').value     = s?.folder_link||'';
+  document.getElementById('song-delete-btn-m').style.display = id ? 'block' : 'none';
+  document.getElementById('song-modal-overlay').style.display = 'flex';
+}
+
+function closeSongModalM(e){
+  if(e.target===document.getElementById('song-modal-overlay'))
+    document.getElementById('song-modal-overlay').style.display='none';
+}
+
+async function saveSongM(){
+  const name = document.getElementById('sf-name').value.trim();
+  if(!name){ alert('Le titre est requis'); return; }
+  const payload = {
+    name,
+    artist:      document.getElementById('sf-artist').value.trim()||null,
+    key:         document.getElementById('sf-key').value.trim()||null,
+    tempo:       parseInt(document.getElementById('sf-tempo').value)||null,
+    style:       document.getElementById('sf-style').value.trim()||null,
+    duration:    parseInt(document.getElementById('sf-duration').value)||null,
+    notes:       document.getElementById('sf-notes').value.trim()||null,
+    folder_link: document.getElementById('sf-link').value.trim()||null,
+  };
+  setSyncStatus('loading');
+  try {
+    if(_editSongId) await sb.from('songs').update(payload).eq('id',_editSongId);
+    else await sb.from('songs').insert(payload);
+    await loadAll();
+    document.getElementById('song-modal-overlay').style.display='none';
+    renderSongs();
+    setSyncStatus('ok');
+  } catch(e){ setSyncStatus('error'); alert('Erreur: '+e.message); }
+}
+
+async function deleteSongM(){
+  if(!_editSongId||!confirm('Supprimer ce morceau ?')) return;
+  setSyncStatus('loading');
+  try {
+    await sb.from('set_songs').delete().eq('song_id',_editSongId);
+    await sb.from('songs').delete().eq('id',_editSongId);
+    await loadAll();
+    document.getElementById('song-modal-overlay').style.display='none';
+    renderSongs();
+    setSyncStatus('ok');
+  } catch(e){ setSyncStatus('error'); alert('Erreur: '+e.message); }
+}
+
+// ── PRIORITY ──
+async function setPriorityM(setId, songId, current){
+  const next = (current+1) % 3;
+  setSyncStatus('loading');
+  try {
+    await sb.from('set_songs').update({priority:next}).eq('set_id',setId).eq('song_id',songId);
+    const ss = DB.set_songs.find(x=>x.set_id===setId&&x.song_id===songId);
+    if(ss) ss.priority = next;
+    setSyncStatus('ok');
+    renderSets();
+  } catch(e){ setSyncStatus('error'); }
+}
+
+// ── INIT ──
+
+
+// ===== EDIT PANEL (répétitions & prestations) =====
+let _editType = null;   // 'set' | 'concert'
+let _editId   = null;
+let _editSongs = [];    // working copy [{song_id, position, notes/set_notes}]
+
+function openEditPanel(type, id){
+  _editType = type;
+  _editId   = id;
+  if(type==='set'){
+    const set = DB.sets.find(s=>s.id===id);
+    if(!set) return;
+    document.getElementById('edit-panel-title').textContent = '✏️ Répétition';
+    _editSongs = DB.set_songs.filter(ss=>ss.set_id===id)
+      .sort((a,b)=>a.position-b.position)
+      .map(ss=>({song_id:ss.song_id, position:ss.position, notes:ss.set_notes||'', priority:ss.priority||0, local_key:ss.local_key||'', local_bpm:ss.local_bpm||'', local_struct:ss.local_struct||''}));
+    buildEditBody({name:set.name, notes:set.notes||'', defaultAbsent:!!set.default_absent});
+  } else {
+    const c = DB.concerts.find(x=>x.id===id);
+    if(!c) return;
+    document.getElementById('edit-panel-title').textContent = '✏️ Prestation';
+    // use concert_songs if they exist, else inherit from set
+    const overrides = DB.concert_songs.filter(cs=>cs.concert_id===id).sort((a,b)=>a.position-b.position);
+    if(overrides.length){
+      _editSongs = overrides.map(cs=>({song_id:cs.song_id, position:cs.position, notes:cs.notes||''}));
+    } else if(c.set_id){
+      _editSongs = DB.set_songs.filter(ss=>ss.set_id===c.set_id)
+        .sort((a,b)=>a.position-b.position)
+        .map(ss=>({song_id:ss.song_id, position:ss.position, notes:ss.set_notes||''}));
+    } else {
+      _editSongs = [];
+    }
+    buildEditBody({name:c.name, notes:c.notes||''});
+  }
+  document.getElementById('edit-panel').classList.add('open');
+}
+
+function buildEditBody({name, notes, defaultAbsent}){
+  const usedIds = _editSongs.map(s=>s.song_id);
+  const available = DB.songs.filter(s=>!usedIds.includes(s.id))
+    .sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+
+  const songsHtml = _editSongs.map((ss,i)=>{
+    const s = DB.songs.find(x=>x.id===ss.song_id);
+    if(!s) return '';
+    return `<div style="border-bottom:1px solid var(--border);padding:10px 18px 12px;background:${i%2===0?'var(--surface)':'var(--surface2)'}">
+      <!-- Titre -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:11px;color:var(--text3);min-width:18px;text-align:right">${i+1}</span>
+        <span style="font-size:13px;font-weight:700;color:var(--text);flex:1">${esc(s.name)}</span>
+        <button class="edit-song-del" onclick="editRemoveSong(${i})" title="Supprimer">🗑</button>
+      </div>
+      <!-- Tonalité / BPM / Structure -->
+      <div style="display:grid;grid-template-columns:64px 58px 1fr;gap:8px;padding-left:26px;margin-bottom:8px;align-items:end">
+        <div>
+          <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:2px">Tonalité</div>
+          <input type="text" maxlength="5" placeholder="${esc(s.key||'—')}"
+            value="${esc(ss.local_key||'')}"
+            oninput="_editSongs[${i}].local_key=this.value||''"
+            style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:13px;color:var(--text);font-family:inherit;outline:none;box-sizing:border-box">
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:2px">BPM</div>
+          <input type="number" min="0" max="999" placeholder="${s.bpm||'—'}"
+            value="${ss.local_bpm||''}"
+            oninput="_editSongs[${i}].local_bpm=this.value?parseInt(this.value):''"
+            style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:13px;color:var(--text);font-family:inherit;outline:none;box-sizing:border-box;-moz-appearance:textfield;appearance:textfield">
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:2px">Structure</div>
+          <input type="text" placeholder="ex : A/A/B/A"
+            value="${esc(ss.local_struct||'')}"
+            oninput="_editSongs[${i}].local_struct=this.value||''"
+            style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:13px;color:var(--text);font-family:inherit;outline:none;box-sizing:border-box">
+        </div>
+      </div>
+      <!-- Note -->
+      <div style="padding-left:26px">
+        <input type="text" placeholder="⚠ Note pour ce set…"
+          value="${esc(ss.notes)}"
+          oninput="editUpdateNote(${i},this.value)"
+          style="width:100%;background:rgba(185,106,40,.06);border:1px dashed rgba(185,106,40,.4);border-radius:6px;font-size:12px;color:var(--text2);font-family:inherit;outline:none;padding:6px 10px;box-sizing:border-box">
+      </div>
+    </div>`;
+  }).join('');
+
+  const addOptions = available.length
+    ? `<select class="edit-add-select" id="edit-add-select">
+        <option value="">— Ajouter un morceau —</option>
+        ${available.map(s=>`<option value="${s.id}">${esc(s.name)}${s.key?' ('+esc(s.key)+')':''}</option>`).join('')}
+      </select>`
+    : `<div style="font-size:12px;color:var(--text3);padding:4px 0">Tous les morceaux sont déjà dans ce programme.</div>`;
+
+  document.getElementById('edit-sheet-body').innerHTML = `
+    <div class="edit-field-row">
+      <div class="edit-field-label">Nom</div>
+      <input class="edit-field-input" type="text" id="edit-name-input" value="${esc(name)}">
+    </div>
+    ${_editType==='set'?`
+    <label style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(231,76,60,.06);border:1px solid rgba(231,76,60,.25);border-radius:10px;cursor:pointer;margin:10px 18px">
+      <input type="checkbox" id="edit-default-absent" ${defaultAbsent?'checked':''} style="width:16px;height:16px;accent-color:#e74c3c;flex-shrink:0">
+      <span style="font-size:12px;color:var(--text)"><b>Période creuse</b> — tous les musiciens marqués <span style="color:#e74c3c;font-weight:600">absents</span> par défaut sur les prochaines dates.</span>
+    </label>`:''}
+    <div class="edit-field-row">
+      <div class="edit-field-label">Notes générales</div>
+      <textarea class="edit-field-input" id="edit-notes-input" placeholder="Notes…">${esc(notes)}</textarea>
+    </div>
+    <div class="edit-field-row" style="padding-bottom:6px">
+      <div class="edit-field-label">Morceaux (${_editSongs.length})</div>
+    </div>
+    <div class="edit-song-list" id="edit-song-list">${songsHtml}</div>
+    <div class="edit-add-song-row">${addOptions}</div>
+    <div id="edit-status" class="edit-status"></div>
+    <button class="edit-save-btn" onclick="saveEdit()">💾 Enregistrer</button>
+  `;
+
+  // Bind add-song select
+  const sel = document.getElementById('edit-add-select');
+  if(sel) sel.addEventListener('change', function(){ if(this.value){ editAddSong(parseInt(this.value)); this.value=''; }});
+}
+
+function editRemoveSong(idx){
+  _editSongs.splice(idx,1);
+  rebuildSongList();
+}
+
+function editAddSong(songId){
+  _editSongs.push({song_id:songId, position:_editSongs.length+1, notes:''});
+  rebuildSongList();
+}
+
+function editUpdateNote(idx, val){
+  if(_editSongs[idx]) _editSongs[idx].notes = val;
+}
+
+function rebuildSongList(){
+  // Re-save note values from DOM before rebuilding
+  _editSongs.forEach((ss,i)=>{
+    const inp = document.querySelector(`#edit-song-list .edit-song-note-wrap:nth-of-type(${(i*2)+2}) .edit-song-note-input`);
+    // safer: iterate all note inputs by order
+  });
+  // Collect current notes before rebuild
+  const noteInputs = document.querySelectorAll('.edit-song-note-input');
+  noteInputs.forEach((inp,i)=>{ if(_editSongs[i]) _editSongs[i].notes = inp.value; });
+  // Rebuild
+  const body = document.getElementById('edit-sheet-body');
+  const name  = document.getElementById('edit-name-input')?.value||'';
+  const notes = document.getElementById('edit-notes-input')?.value||'';
+  buildEditBody({name, notes});
+}
+
+async function saveEdit(){
+  const statusEl = document.getElementById('edit-status');
+  const name  = (document.getElementById('edit-name-input')?.value||'').trim();
+  const notes = (document.getElementById('edit-notes-input')?.value||'').trim();
+
+  // Les valeurs sont déjà dans _editSongs via oninput
+
+  if(!name){ statusEl.style.color='var(--red)'; statusEl.textContent='Le nom est obligatoire.'; return; }
+  statusEl.textContent='Enregistrement…'; statusEl.style.color='var(--text3)';
+
+  try {
+    if(_editType==='set'){
+      const defaultAbsentVal = document.getElementById('edit-default-absent')?.checked || false;
+      await sb.from('sets').update({name, notes:notes||null, default_absent:defaultAbsentVal}).eq('id',_editId);
+      await sb.from('set_songs').delete().eq('set_id',_editId);
+      if(_editSongs.length){
+        const rows = _editSongs.map((ss,i)=>({
+          set_id:_editId, song_id:ss.song_id, position:i+1,
+          set_notes:ss.notes||null, priority:ss.priority||0,
+          local_key:ss.local_key||null, local_bpm:ss.local_bpm||null, local_struct:ss.local_struct||null
+        }));
+        await sb.from('set_songs').insert(rows);
+      }
+    } else {
+      await sb.from('concerts').update({name, notes:notes||null}).eq('id',_editId);
+      await sb.from('concert_songs').delete().eq('concert_id',_editId);
+      if(_editSongs.length){
+        const rows = _editSongs.map((ss,i)=>({
+          concert_id:_editId, song_id:ss.song_id, position:i+1,
+          notes:ss.notes||null
+        }));
+        await sb.from('concert_songs').insert(rows);
+      }
+    }
+    await loadAll();
+    statusEl.style.color='var(--green)'; statusEl.textContent='✓ Enregistré !';
+    if(_editType==='set') renderSets(); else renderConcerts();
+    setTimeout(()=>closeEditPanelDirect(), 900);
+  } catch(e){
+    console.error(e);
+    statusEl.style.color='var(--red)'; statusEl.textContent='Erreur : ' + e.message;
+  }
+}
+
+function closeEditPanel(e){
+  if(e.target===document.getElementById('edit-panel')) closeEditPanelDirect();
+}
+function closeEditPanelDirect(){
+  document.getElementById('edit-panel').classList.remove('open');
+}
+
+
+
+
+
+
+
+
+
+
+// ===== FEUILLE PRÉSENTIELLE MOBILE =====
+let _fpmSetId=null,_fpmEId=null,_fpmCh={};
+const _fpmC={'Cordes':['#e67e22','rgba(230,126,34,.15)'],'Cuivres':['#e74c3c','rgba(231,76,60,.15)'],'Bois':['#27ae60','rgba(39,174,96,.15)'],'Claviers':['#2980b9','rgba(41,128,185,.15)'],'Percussions':['#8e44ad','rgba(142,68,173,.15)'],'Voix':['#f39c12','rgba(243,156,18,.15)']};
+
+function fpmOpen(sid){
+  _fpmSetId=sid;
+  const set=DB.sets.find(s=>s.id===sid); if(!set) return;
+  const today=new Date().toISOString().slice(0,10);
+  const evts=DB.events.filter(e=>e.set_id===sid&&e.type!=='prestation').sort((a,b)=>a.date.localeCompare(b.date));
+  const shown=evts.filter(e=>e.date>=today).slice(0,8);
+  document.getElementById('fpm-title').textContent=set.name;
+  document.getElementById('fpm-sub').textContent='Feuille présentielle';
+  document.getElementById('fpm-sum').innerHTML='';
+  document.getElementById('fpm-back-btn').style.display='none';
+  document.getElementById('fpm-save-btn').style.display='none';
+  document.getElementById('fpm-body').innerHTML=shown.length?shown.map(e=>{
+    const d=new Date(e.date+'T12:00:00');
+    const lbl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const time=e.time?' · '+e.time.slice(0,5):'';
+    const isPast=e.date<today;
+    const atts=DB.event_attendance.filter(a=>parseInt(a.event_id)===e.id);
+    const p=atts.filter(a=>a.status==='present').length,q=atts.filter(a=>a.status==='maybe').length,ab=atts.filter(a=>a.status==='absent').length;
+    const isCancelled = !!e.cancelled;
+    return `<div class="fp-row-m" onclick="fpmOpenDate(${e.id})" style="${isCancelled?'opacity:0.6;':''}">
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:${isCancelled?'var(--red)':isPast?'var(--text3)':'var(--text)'}">
+          ${isCancelled?'⊘ ':isPast?'↩ ':'📅 '}<span style="${isCancelled?'text-decoration:line-through;':''}">${lbl}${time}</span>
+          ${isCancelled?'<span style="font-size:10px;font-weight:600;margin-left:6px;padding:1px 6px;border-radius:10px;background:rgba(231,76,60,.15);color:var(--red);text-decoration:none">Annulée</span>':''}
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">${isCancelled?'':(p||q||ab)?`${p?'✅'+p+' ':''}${q?'❓'+q+' ':''}${ab?'❌'+ab:''}`:'<i>Aucune réponse</i>'}</div>
+      </div><span style="color:var(--text3);font-size:20px">›</span>
+    </div>`;
+  }).join(''):'<div style="padding:24px;text-align:center;color:var(--text3);font-style:italic">Aucune date planifiée.</div>';
+  document.getElementById('fpm-wrap').style.display='flex';
+}
+
+function fpmShowDates(){
+  _fpmEId=null; _fpmCh={};
+  fpmOpen(_fpmSetId);
+}
+
+function fpmOpenDate(eid){
+  _fpmEId=parseInt(eid); _fpmCh={};
+  const e=DB.events.find(x=>x.id===_fpmEId); if(!e) return;
+  // Pré-remplir "présent" pour les musiciens sans réponse
+  const existing=DB.event_attendance.filter(a=>parseInt(a.event_id)===_fpmEId).map(a=>parseInt(a.member_id));
+  const eventDowM = new Date(e.date+'T12:00:00').getDay();
+  const setM=e.set_id?DB.sets.find(s=>s.id===e.set_id):null;
+  DB.members.forEach(m=>{
+    if(!existing.includes(parseInt(m.id))){
+      const unavail = m.unavailable_days||[];
+      if(unavail.includes(eventDowM)) _fpmCh[m.id] = 'absent';
+      // sinon : aucune pré-sélection, le musicien choisit lui-même
+    }
+  });
+  const set=e.set_id?DB.sets.find(s=>s.id===e.set_id):null;
+  const d=new Date(e.date+'T12:00:00');
+  document.getElementById('fpm-title').textContent=set?.name||'Répétition';
+  document.getElementById('fpm-sub').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(e.time?' · '+e.time.slice(0,5):'');
+  document.getElementById('fpm-st').textContent='';
+  document.getElementById('fpm-back-btn').style.display='block';
+  document.getElementById('fpm-save-btn').style.display='block';
+  fpmRM();
+  document.getElementById('fpm-wrap').style.display='flex';
+}
+
+function fpmRM(){
+  const atts=DB.event_attendance.filter(a=>parseInt(a.event_id)===_fpmEId);
+  const p=atts.filter(a=>a.status==='present').length,q=atts.filter(a=>a.status==='maybe').length,ab=atts.filter(a=>a.status==='absent').length;
+  document.getElementById('fpm-sum').innerHTML=
+    (p?`<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:var(--surface2)">✅ ${p}</span>`:'')+
+    (q?`<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:var(--surface2)">❓ ${q}</span>`:'')+
+    (ab?`<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:var(--surface2)">❌ ${ab}</span>`:'');
+  const myId=parseInt(_currentUserId||0);
+  const icons={present:'✅',maybe:'❓',absent:'❌',unknown:'⬜'};
+  document.getElementById('fpm-body').innerHTML=DB.members.map(m=>{
+    const att=atts.find(r=>parseInt(r.member_id)===parseInt(m.id));
+    const saved=att?.status||'unknown';
+    const st=_fpmCh[m.id]!==undefined?_fpmCh[m.id]:saved;
+    const isMe=parseInt(m.id)===myId;
+    const [col,bg]=_fpmC[m.family]||['#888','rgba(136,136,136,.12)'];
+    const av=m.avatar||(m.prenom?m.prenom[0].toUpperCase():'?');
+    return `<div class="fp-mrow-m${isMe?' me':''}">
+      <div class="fp-av-m" style="background:${bg};color:${col}">${av}</div>
+      <span class="fp-nm-m">${esc(m.prenom||'')} ${esc(m.nom||'')}</span>
+      ${isMe?`<div style="display:flex;gap:5px">
+        <button class="fp-bt-m${st==='present'?' on p':''}" onclick="fpmMk(${m.id},'present')">✓ Présent</button>
+        <button class="fp-bt-m${st==='maybe'  ?' on q':''}" onclick="fpmMk(${m.id},'maybe')">? Peut-être</button>
+        <button class="fp-bt-m${st==='absent' ?' on a':''}" onclick="fpmMk(${m.id},'absent')">✕ Absent</button>
+      </div>`:`<span style="font-size:18px;opacity:${st==='unknown'?.2:.9}">${icons[st]}</span>`}
+    </div>`;
+  }).join('');
+}
+
+function fpmMk(id,st){_fpmCh[id]=st;fpmRM();}
+
+async function fpmSave(){
+  const stEl=document.getElementById('fpm-st');
+  stEl.style.color='var(--text3)';stEl.textContent='Enregistrement…';
+  try{
+    for(const [mid,status] of Object.entries(_fpmCh)){
+      const ex=DB.event_attendance.find(a=>parseInt(a.event_id)===_fpmEId&&parseInt(a.member_id)===parseInt(mid));
+      if(ex) await sb.from('event_attendance').update({status}).eq('id',ex.id);
+      else   await sb.from('event_attendance').insert({event_id:_fpmEId,member_id:parseInt(mid),status});
+    }
+    await loadAll();_fpmCh={};fpmRM();renderSets();renderDashboard();
+    stEl.style.color='var(--green)';stEl.textContent='✓ Enregistré !';
+    setTimeout(()=>{stEl.textContent='';},2500);
+  }catch(err){stEl.style.color='var(--red)';stEl.textContent='Erreur: '+err.message;}
+}
+
+
+// ===== DISPONIBILITES MOBILE =====
+let _dispoPollIdM = null;
+let _dispoMView = 'saisie';
+
+function planningViewM(view){
+  var cal=document.getElementById('plan-m-cal');
+  var dispo=document.getElementById('plan-m-dispo');
+  var bCal=document.getElementById('btn-m-cal');
+  var bDispo=document.getElementById('btn-m-dispo');
+  if(view==='cal'){
+    cal.style.display='block'; dispo.style.display='none';
+    bCal.style.fontWeight='700'; bCal.style.color='var(--accent)';
+    bCal.style.borderBottom='2px solid var(--accent)'; bCal.style.marginBottom='-2px';
+    bDispo.style.fontWeight='400'; bDispo.style.color='var(--text3)';
+    bDispo.style.borderBottom='none'; bDispo.style.marginBottom='0';
+  } else {
+    cal.style.display='none'; dispo.style.display='block';
+    bDispo.style.fontWeight='700'; bDispo.style.color='var(--accent)';
+    bDispo.style.borderBottom='2px solid var(--accent)'; bDispo.style.marginBottom='-2px';
+    bCal.style.fontWeight='400'; bCal.style.color='var(--text3)';
+    bCal.style.borderBottom='none'; bCal.style.marginBottom='0';
+    renderDispoMPolls();
+    document.getElementById('dispo-m-polls').style.display='block';
+    document.getElementById('dispo-m-detail').style.display='none';
+  }
+}
+
+function renderDispoMPolls(){
+  var list=document.getElementById('dispo-m-list'); if(!list) return;
+  if(!DB.availability_polls.length){
+    list.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-style:italic">Aucune periode. Creez-en une avec +</div>';
+    return;
+  }
+  list.innerHTML=DB.availability_polls.map(function(p){
+    var d1=new Date(p.date_start+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+    var d2=new Date(p.date_end+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+    var resps=DB.availability_responses.filter(function(r){return parseInt(r.poll_id)===p.id;}).length;
+    return '<div style="display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:10px">'
+      +'<div onclick="dispoMOpen('+p.id+')" style="flex:1;cursor:pointer">'
+        +'<div style="font-size:15px;font-weight:700;color:var(--text)">'+esc(p.name)+'</div>'
+        +'<div style="font-size:12px;color:var(--text3);margin-top:2px">'+d1+' - '+d2+' · '+resps+' rep.</div>'
+      +'</div>'
+      +'<button onclick="dispoMEdit('+p.id+')" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--text2);font-family:inherit">✎</button>'
+      +'</div>';
+  }).join('');
+}
+
+function dispoMOpen(id){
+  _dispoPollIdM=parseInt(id); _dispoMView='saisie';
+  var p=DB.availability_polls.find(function(x){return x.id===_dispoPollIdM;});
+  if(!p) return;
+  document.getElementById('dispo-m-title').textContent=p.name;
+  document.getElementById('dispo-m-polls').style.display='none';
+  document.getElementById('dispo-m-detail').style.display='block';
+  document.getElementById('dispo-m-toggle-btn').textContent='Synthese';
+  dispoMRender();
+}
+
+function dispoMBack(){
+  document.getElementById('dispo-m-detail').style.display='none';
+  document.getElementById('dispo-m-polls').style.display='block';
+  renderDispoMPolls();
+}
+
+function dispoMRender(){
+  var p=DB.availability_polls.find(function(x){return x.id===_dispoPollIdM;}); if(!p) return;
+  var isSaisie=_dispoMView==='saisie';
+  document.getElementById('dispo-m-toggle-btn').textContent=isSaisie?'Voir Synthese':'Ma saisie';
+
+  var dates=[];
+  var cur=new Date(p.date_start+'T12:00:00');
+  var end=new Date(p.date_end+'T12:00:00');
+  while(cur<=end){ dates.push(cur.toISOString().slice(0,10)); cur.setDate(cur.getDate()+1); }
+
+  var myId=parseInt(_currentUserId||0);
+  var total=DB.members.length;
+  var weeks={};
+  dates.forEach(function(d){
+    var dt=new Date(d+'T12:00:00');
+    var wk=dispoGetWeek(dt);
+    if(!weeks[wk]) weeks[wk]=[];
+    weeks[wk].push({d:d,dt:dt});
+  });
+
+  var html=Object.keys(weeks).map(function(wk){
+    var days=weeks[wk];
+    var wkLabel='Semaine du '+days[0].dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+    var dayRows=days.map(function(item){
+      var d=item.d; var dt=item.dt;
+      var isWE=dt.getDay()===0||dt.getDay()===6;
+      var dayLabel=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'});
+
+      if(!isSaisie){
+        // Synthèse : ne montrer que si au moins 1 réponse
+        var dayTotal=DB.availability_responses.filter(function(r){
+          return parseInt(r.poll_id)===_dispoPollIdM&&r.date===d;
+        }).length;
+        if(!dayTotal) return '';
+      }
+
+      var slots=['morning','afternoon'];
+      var slotLabels=['Matin','Apres-midi'];
+      return slots.map(function(slot,si){
+        if(isSaisie){
+          var isOn=DB.availability_responses.some(function(r){
+            return parseInt(r.poll_id)===_dispoPollIdM&&parseInt(r.member_id)===myId&&r.date===d&&r.slot===slot;
+          });
+          var btnBg=isOn?'rgba(39,174,96,.15)':'var(--surface2)';
+          var btnBorder=isOn?'#27ae60':'var(--border)';
+          var btnColor=isOn?'#27ae60':'var(--text3)';
+          var btnWeight=isOn?'700':'400';
+          var btnText=isOn?'✅ Disponible':'Non renseigne';
+          return '<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);background:'+(isWE?'rgba(185,106,40,.04)':isOn?'rgba(39,174,96,.05)':'')+'">'
+            +'<div style="flex:1">'+(si===0?'<div style="font-size:13px;font-weight:600;color:'+(isWE?'var(--accent)':'var(--text)')+'">'+dayLabel+'</div>':'')
+            +'<div style="font-size:12px;color:var(--text3)">'+slotLabels[si]+'</div></div>'
+            +'<button data-poll="'+_dispoPollIdM+'" data-date="'+d+'" data-slot="'+slot+'" onclick="dispoMToggle(this)" style="padding:7px 14px;border-radius:20px;border:1px solid '+btnBorder+';background:'+btnBg+';color:'+btnColor+';font-size:13px;font-weight:'+btnWeight+';cursor:pointer;font-family:inherit">'+btnText+'</button>'
+            +'</div>';
+        } else {
+          var resps=DB.availability_responses.filter(function(r){
+            return parseInt(r.poll_id)===_dispoPollIdM&&r.date===d&&r.slot===slot;
+          });
+          var count=resps.length;
+          var pct=total>0?Math.round(count/total*100):0;
+          var col=pct>=80?'#27ae60':pct>=50?'#f39c12':'#e74c3c';
+          var names=resps.map(function(r){var m=DB.members.find(function(x){return x.id===r.member_id;});return m?esc(m.prenom):'';}).filter(Boolean).join(', ');
+          return '<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">'
+            +'<div style="flex:1">'+(si===0?'<div style="font-size:13px;font-weight:600;color:'+(isWE?'var(--accent)':'var(--text)')+'">'+dayLabel+'</div>':'')
+            +'<div style="font-size:12px;color:var(--text3)">'+slotLabels[si]+'</div>'
+            +(names?'<div style="font-size:11px;color:var(--text3);margin-top:2px">'+names+'</div>':'')+'</div>'
+            +'<div style="text-align:right;min-width:50px"><div style="font-size:14px;font-weight:700;color:'+col+'">'+count+'/'+total+'</div>'
+            +'<div style="width:50px;height:5px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:3px">'
+            +'<div style="height:100%;width:'+pct+'%;background:'+col+'"></div></div></div>'
+            +'</div>';
+        }
+      }).join('');
+    }).filter(Boolean).join('');
+
+    if(!dayRows.trim()) return '';
+    return '<div style="margin:12px 14px">'
+      +'<div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);padding:6px 10px;background:var(--surface2);border-radius:6px;margin-bottom:6px">'+wkLabel+'</div>'
+      +'<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">'+dayRows+'</div>'
+      +'</div>';
+  }).filter(Boolean).join('');
+
+  document.getElementById('dispo-m-content').innerHTML=html||'<div style="padding:40px;text-align:center;color:var(--text3);font-style:italic">Aucune disponibilite enregistree.</div>';
+}
+
+async function dispoMToggle(btn){
+  var myId=parseInt(_currentUserId||0);
+  if(!myId){ alert('Identifiez-vous.'); return; }
+  var pollId=parseInt(btn.dataset.poll);
+  var date=btn.dataset.date;
+  var slot=btn.dataset.slot;
+  var saved=DB.availability_responses.find(function(r){
+    return parseInt(r.poll_id)===pollId&&parseInt(r.member_id)===myId&&r.date===date&&r.slot===slot;
+  });
+  var willBeOn=!saved;
+  btn.disabled=true;
+  var st=document.getElementById('dispo-m-st');
+  try{
+    if(saved){
+      await sb.from('availability_responses').delete().eq('id',saved.id);
+    } else {
+      await sb.from('availability_responses').insert({poll_id:pollId,member_id:myId,date:date,slot:slot});
+    }
+    // Recharger juste les réponses
+    var fresh=await sb.from('availability_responses').select('*');
+    if(fresh.data) DB.availability_responses=fresh.data;
+    // Mettre à jour le bouton
+    var nowOn=DB.availability_responses.some(function(r){
+      return parseInt(r.poll_id)===pollId&&parseInt(r.member_id)===myId&&r.date===date&&r.slot===slot;
+    });
+    btn.style.borderColor=nowOn?'#27ae60':'var(--border)';
+    btn.style.background=nowOn?'rgba(39,174,96,.15)':'var(--surface2)';
+    btn.style.color=nowOn?'#27ae60':'var(--text3)';
+    btn.style.fontWeight=nowOn?'700':'400';
+    btn.textContent=nowOn?'Disponible':'Non renseigne';
+    var row=btn.parentElement;
+    if(row) row.style.background=nowOn?'rgba(39,174,96,.05)':'';
+    if(st){ st.style.color='var(--green)'; st.textContent=nowOn?'Enregistre':'Retire'; setTimeout(function(){st.textContent='';},1200); }
+  }catch(e){
+    if(st){ st.style.color='var(--red)'; st.textContent='Erreur'; }
+    console.error(e);
+  }
+  btn.disabled=false;
+}
+
+function dispoMNewPoll(){
+  document.getElementById('dpm-id').value='';
+  document.getElementById('dpm-name').value='';
+  document.getElementById('dpm-start').value='';
+  document.getElementById('dpm-end').value='';
+  document.getElementById('dpm-title').textContent='Nouvelle période';
+  document.getElementById('dpm-btn').textContent='Creer';
+  document.getElementById('dispo-m-new-wrap').style.display='flex';
+}
+
+function dispoMEdit(id){
+  var p=DB.availability_polls.find(function(x){return x.id===id;}); if(!p) return;
+  document.getElementById('dpm-id').value=id;
+  document.getElementById('dpm-name').value=p.name;
+  document.getElementById('dpm-start').value=p.date_start;
+  document.getElementById('dpm-end').value=p.date_end;
+  document.getElementById('dpm-title').textContent='Modifier';
+  document.getElementById('dpm-btn').textContent='Enregistrer';
+  document.getElementById('dispo-m-new-wrap').style.display='flex';
+}
+
+async function dispoMCreatePoll(){
+  var id=document.getElementById('dpm-id').value;
+  var name=document.getElementById('dpm-name').value.trim();
+  var start=document.getElementById('dpm-start').value;
+  var end=document.getElementById('dpm-end').value;
+  if(!name||!start||!end){ alert('Remplissez tous les champs.'); return; }
+  if(start>end){ alert('Date de fin invalide.'); return; }
+  if(id){
+    await sb.from('availability_polls').update({name:name,date_start:start,date_end:end}).eq('id',parseInt(id));
+  } else {
+    await sb.from('availability_polls').insert({name:name,date_start:start,date_end:end});
+  }
+  await loadAll(); renderDispoMPolls();
+  document.getElementById('dispo-m-new-wrap').style.display='none';
+}
+
+function dispoGetWeek(dt){
+  var d=new Date(dt); d.setHours(12,0,0,0);
+  d.setDate(d.getDate()-(d.getDay()===0?6:d.getDay()-1));
+  return d.toISOString().slice(0,10);
+}
+
+
+const DAY_NAMES_M=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+let _mfUnavailDays = [];
+
+function renderMfUnavailDays(){
+  var el=document.getElementById('mf-unavail-days'); if(!el) return;
+  el.innerHTML = DAY_NAMES_M.map(function(name,idx){
+    var isOn=_mfUnavailDays.indexOf(idx)>=0;
+    return '<button type="button" onclick="toggleMfUnavailDay('+idx+')" style="padding:6px 12px;border-radius:16px;border:1px solid '+(isOn?'#e74c3c':'var(--border)')+';background:'+(isOn?'rgba(231,76,60,.15)':'var(--surface2)')+';color:'+(isOn?'#e74c3c':'var(--text2)')+';font-size:12px;font-weight:'+(isOn?'700':'400')+';cursor:pointer;font-family:inherit">'+name+'</button>';
+  }).join('');
+}
+
+function toggleMfUnavailDay(idx){
+  var i=_mfUnavailDays.indexOf(idx);
+  if(i>=0) _mfUnavailDays.splice(i,1);
+  else _mfUnavailDays.push(idx);
+  renderMfUnavailDays();
+}
+
+// ===== WELCOME MOBILE =====
+const _famColM = {
+  'Cordes':'#e67e22','Cuivres':'#e74c3c','Bois':'#27ae60',
+  'Claviers':'#2980b9','Percussions':'#8e44ad','Voix':'#f39c12'
+};
+
+function showWelcomeM(){
+  const grid = document.getElementById('wm-grid');
+  grid.innerHTML = DB.members.map(m=>{
+    const sel = m.id==_currentUserId ? 'selected' : '';
+    return `<button class="wm-btn ${sel}" onclick="selectUserM('${m.id}',this)"
+      style="border-color:${sel?_famColM[m.family]||'var(--accent)':'var(--border)'};
+             ${sel?'background:'+(_famColM[m.family]||'var(--accent)')+';color:#fff':''}">
+      ${esc(m.prenom)}
+    </button>`;
+  }).join('');
+  if(_currentUserId && DB.members.find(m=>m.id==_currentUserId)){
+    const btn = document.getElementById('wm-confirm');
+    btn.disabled=false; btn.style.opacity='1';
+  }
+  document.getElementById('welcome-m').classList.remove('hidden');
+}
+
+function selectUserM(id, btn){
+  _currentUserId = id;
+  const m = DB.members.find(x=>x.id==id);
+  document.querySelectorAll('.wm-btn').forEach(b=>{
+    b.classList.remove('selected');
+    b.style.borderColor='var(--border)';
+    b.style.background='';
+    b.style.color='';
+  });
+  const col = _famColM[m?.family]||'var(--accent)';
+  btn.classList.add('selected');
+  btn.style.borderColor=col;
+  btn.style.background=col;
+  btn.style.color='#fff';
+  const confirmBtn = document.getElementById('wm-confirm');
+  confirmBtn.disabled=false; confirmBtn.style.opacity='1';
+}
+
+function confirmUserM(){
+  if(!_currentUserId) return;
+  localStorage.setItem('amajazz_user_id', _currentUserId);
+  document.getElementById('welcome-m').classList.add('hidden');
+  document.getElementById('app').style.display='flex';
+  updateUserBadgeM();
+  renderDashboard();
+}
+
+function skipWelcomeM(){
+  _currentUserId = null;
+  localStorage.removeItem('amajazz_user_id');
+  document.getElementById('welcome-m').classList.add('hidden');
+  document.getElementById('app').style.display='flex';
+  renderDashboard();
+}
+
+function updateUserBadgeM(){
+  // Update nav bar or header with current user — lightweight
+  const m = _currentUserId ? DB.members.find(x=>x.id==_currentUserId) : null;
+  const badge = document.getElementById('user-badge-m');
+  if(!badge) return;
+  if(m){ badge.textContent=m.prenom; badge.style.display='inline'; }
+  else { badge.style.display='none'; }
+}
+
+async function init(){
+  try {
+    setSyncStatus('loading');
+    await loadAll();
+    setSyncStatus('ok');
+    document.getElementById('loading').style.display='none';
+    if(!_currentUserId || !DB.members.find(m=>m.id==_currentUserId)){
+      showWelcomeM();
+    } else {
+      document.getElementById('app').style.display='flex';
+      updateUserBadgeM();
+      renderDashboard();
+    }
+  } catch(e){
+    console.error(e);
+    setSyncStatus('error');
+    document.getElementById('loading').innerHTML =
+      '<div class="loading-logo" style="color:#e87c7c">Erreur</div><div class="loading-sub">Connexion impossible</div>';
+  }
+}
+
+init();
+</script>
+<!-- PANNEAU PRÉFÉRENCES -->
+
+<!-- EDIT PANEL répétition / prestation -->
+
+
+<div id="edit-panel" onclick="closeEditPanel(event)">
+  <div class="edit-sheet" id="edit-sheet">
+    <div class="edit-sheet-header">
+      <div class="edit-sheet-title" id="edit-panel-title">Modifier</div>
+      <button class="edit-sheet-close" onclick="closeEditPanelDirect()">×</button>
+    </div>
+    <div class="edit-sheet-body" id="edit-sheet-body"></div>
+  </div>
+</div>
+
+<div id="pref-panel" onclick="closePrefPanel(event)">
+  <div class="pref-sheet" id="pref-sheet">
+    <div class="pref-sheet-header">
+      <div class="pref-sheet-title" id="pref-sheet-title">Préférences</div>
+      <button class="pref-sheet-close" onclick="closePrefPanelDirect()">×</button>
+    </div>
+    <div class="pref-user-banner" id="pref-user-banner" style="display:none">
+      <div class="pref-user-dot" id="pref-user-dot"></div>
+      <div class="pref-user-info">
+        <div class="pref-user-label">Musicien</div>
+        <div class="pref-user-name" id="pref-user-name"></div>
+      </div>
+      <span class="pref-user-change" onclick="closePrefPanelDirect();showWelcomeM()">Changer →</span>
+    </div>
+    <div class="pref-member-bar" id="pref-member-bar"></div>
+    <div class="pref-save-status" id="pref-save-status-m"></div>
+    <div class="pref-sheet-body" id="pref-sheet-body"></div>
+  </div>
+</div>
+
+<!-- PANNEAU SYNTHÈSE -->
+<div id="synth-panel" onclick="closeSynthPanel(event)">
+  <div class="synth-sheet">
+    <div class="synth-sheet-header">
+      <div class="synth-sheet-title" id="synth-sheet-title">Synthèse</div>
+      <button class="synth-sheet-close" onclick="closeSynthPanelDirect()">×</button>
+    </div>
+    <div class="synth-body" id="synth-body"></div>
+  </div>
+</div>
+
+<!-- MODAL MUSICIEN -->
+<div id="member-modal-overlay" onclick="closeMemberModal(event)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;align-items:flex-end">
+  <div style="background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px 18px 100px;animation:slideUp .25s ease">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px" id="member-modal-title">Nouveau musicien</div>
+      <button onclick="document.getElementById('member-modal-overlay').style.display='none'" style="background:var(--nav-bg);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Prénom *</label>
+        <input id="mf-prenom" class="minput" placeholder="Prénom"></div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Nom</label>
+        <input id="mf-nom" class="minput" placeholder="Nom"></div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Pseudo</label>
+        <input id="mf-pseudo" class="minput" placeholder="Pseudo / nom de scène"></div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Famille</label>
+        <select id="mf-family" class="minput">
+          <option>Soufflants</option><option>Guitares</option><option>Basse</option>
+          <option>Batterie</option><option>Chant</option><option>Clavier</option><option>Autres</option>
+        </select></div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Instrument</label>
+        <input id="mf-instrument" class="minput" placeholder="Ex: Trompette, Guitare…"></div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Avatar (initiales ou émoji)</label>
+        <input id="mf-avatar" class="minput" placeholder="Ex: JD ou 🎸"></div>
+      <div>
+        <label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Jours indisponibles habituellement</label>
+        <p style="font-size:10px;color:var(--text3);margin:0 0 6px">Pré-coché "Absent" ces jours-là.</p>
+        <div id="mf-unavail-days" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button onclick="document.getElementById('member-modal-overlay').style.display='none'" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:10px;background:none;color:var(--text2);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer">Annuler</button>
+      <button onclick="saveMemberM()" style="flex:2;padding:12px;background:var(--nav-bg);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer">Enregistrer</button>
+    </div>
+    <div id="member-delete-btn" style="display:none;margin-top:10px">
+      <button onclick="deleteMemberM()" style="width:100%;padding:12px;background:rgba(201,58,58,.1);color:var(--red);border:1px solid rgba(201,58,58,.2);border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer">🗑 Supprimer ce musicien</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MORCEAU -->
+<div id="song-modal-overlay" onclick="closeSongModalM(event)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;align-items:flex-end">
+  <div style="background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:20px 18px 100px;animation:slideUp .25s ease">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px" id="song-modal-title-m">Nouveau morceau</div>
+      <button onclick="document.getElementById('song-modal-overlay').style.display='none'" style="background:var(--nav-bg);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Titre *</label>
+        <input id="sf-name" class="minput" placeholder="Titre du morceau"></div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Artiste</label>
+        <input id="sf-artist" class="minput" placeholder="Artiste / Compositeur"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Tonalité</label>
+          <input id="sf-key" class="minput" placeholder="Ex: Dm, G…"></div>
+        <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Tempo (BPM)</label>
+          <input id="sf-tempo" class="minput" type="number" placeholder="120"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Style</label>
+          <input id="sf-style" class="minput" placeholder="Jazz, Blues…"></div>
+        <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Durée (min)</label>
+          <input id="sf-duration" class="minput" type="number" placeholder="3"></div>
+      </div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Notes</label>
+        <textarea id="sf-notes" class="minput" rows="3" placeholder="Remarques, structure, arrangements…" style="resize:none"></textarea></div>
+      <div><label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px">Lien dossier / partitions</label>
+        <input id="sf-link" class="minput" placeholder="https://…"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button onclick="document.getElementById('song-modal-overlay').style.display='none'" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:10px;background:none;color:var(--text2);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer">Annuler</button>
+      <button onclick="saveSongM()" style="flex:2;padding:12px;background:var(--nav-bg);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer">Enregistrer</button>
+    </div>
+    <div id="song-delete-btn-m" style="display:none;margin-top:10px">
+      <button onclick="deleteSongM()" style="width:100%;padding:12px;background:rgba(201,58,58,.1);color:var(--red);border:1px solid rgba(201,58,58,.2);border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer">🗑 Supprimer ce morceau</button>
+    </div>
+  </div>
+</div>
+      </div>
+
+<!-- FEUILLE PRÉSENTIELLE MOBILE -->
+<div id="fpm-wrap" style="position:fixed;inset:0;z-index:9999;display:none;background:rgba(0,0,0,.55);align-items:flex-end" onclick="if(event.target===this){document.getElementById('fpm-wrap').style.display='none'}">
+  <div id="fpm-sheet" style="background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-height:88vh;display:flex;flex-direction:column;animation:slideUp .22s ease">
+    <div style="padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;flex-shrink:0">
+      <div style="flex:1">
+        <div id="fpm-title" style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--accent)">Feuille présentielle</div>
+        <div id="fpm-sub" style="font-size:11px;color:var(--text3)"></div>
+      </div>
+      <div id="fpm-sum" style="display:flex;gap:5px"></div>
+      <button onclick="document.getElementById('fpm-wrap').style.display='none'" style="background:var(--nav-bg);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;flex-shrink:0">×</button>
+    </div>
+    <div id="fpm-body" style="overflow-y:auto;flex:1"></div>
+    <div id="fpm-footer" style="padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-shrink:0;background:var(--bg)">
+      <span id="fpm-st" style="flex:1;font-size:12px;color:var(--green)"></span>
+      <button id="fpm-back-btn" onclick="fpmShowDates()" style="display:none;padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:none;color:var(--text);font-size:13px;font-family:inherit;cursor:pointer">← Retour</button>
+      <button id="fpm-save-btn" onclick="fpmSave()" style="display:none;padding:9px 16px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
