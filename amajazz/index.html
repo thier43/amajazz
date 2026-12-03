@@ -1588,7 +1588,8 @@ function renderAbsentsWidget(){
   sunday.setHours(23,59,59,999);
   const weekStart=monday.toISOString().slice(0,10);
   const weekEnd=sunday.toISOString().slice(0,10);
-  const next2Evts=DB.events.filter(e=>e.date>=weekStart&&e.date<=weekEnd&&e.type!=='prestation'&&!e.cancelled)
+  const today2=now.toISOString().slice(0,10);
+  const next2Evts=DB.events.filter(e=>e.date>=today2&&e.date>=weekStart&&e.date<=weekEnd&&e.type!=='prestation'&&!e.cancelled)
     .sort((a,b)=>a.date.localeCompare(b.date));
   if(!next2Evts.length){el.innerHTML='<div style="color:var(--text3);font-size:12px;font-style:italic">Aucune répétition '+(useNextWeek?'la semaine prochaine':'cette semaine')+'.</div>';return;}
   const blocks=next2Evts.map(evt=>{
